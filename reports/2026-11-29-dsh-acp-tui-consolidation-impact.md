@@ -28,7 +28,7 @@ status: "draft"
    selection、diagnostics、code actions を取得する標準メソッドはなく、
    Zed ではユーザーが `@` context や選択テキストとしてプロンプトへ注入します。
 3. **インスタンス統合の影響範囲**: 統合は可能ですが**設定変更は多人数ファイルに及ぶ**ため、
-   「何もせず統合」はできません。推奨は **案 A（:3081 を残し :3080 を止める）** です。
+   「何もせず統合」はできません。推奨は **案 A（:<port> を残し :<port> を止める）** です。
    案 B（ルートへ一本化）は PWA・認証フロー・通知購読に大きな影響があります。
 
 ## 調査範囲と除外範囲
@@ -47,26 +47,26 @@ status: "draft"
 
 - `dsh-base` は web / headless / sdk / acp の共通第 1 層で、モデル接続、ツール、
   永続セッション、安全方針を共有する。Web 固有の重さは `dsh-web-app` 側にある。
-  — `docs/architecture.md:23`、`node_modules/@deepseek-ai/dsh-base/README.md:12`
+  — `docs/architecture.md`、`node_modules/@deepseek-ai/dsh-base/README.md`
 - コミュニティ TUI は `.dsh-agentrouter/profiles/dsh-tui` にインストール済みで、
   `dsh-base` + `@deepseek-harness-tui/dsh-tui` 0.19.0 で構成される。
   — `profiles/dsh-tui/package.json:4-12`
 - TUI は端末レンダラー（Ink/Yoga）でありブラウザ GUI サーバではない。
   loopback HTTP は主に OAuth callback 用で、Web+TUI 混合 profile では
   公式 `webserver` 行を再利用し第 2 リスナーを開かない。
-  — TUI 同梱 `guide/dsh-tui-guide/configuration.en.md:531-538`、`cordis.patch.yml:372-385`
+  — TUI 同梱 `guide/dsh-tui-guide/configuration.en.md`、`cordis.patch.yml:372-385`
 - ただし非 TTY Host では TUI frontend を明示的にスキップする。
   — TUI 同梱 `lib/types/dsh-adapter/plugin.js:372-379`
 - 起動時に plugin tree を合成する仕組みは文書化されているが、
   **実行中 Host への Web UI ホットマウント**は資料上未確認。
-  — `docs/architecture.md:15-25`
+  — `docs/architecture.md`
 - 現行 Web profile は web-app 以外にも多数の bundle（通知、モバイル、plugin market、
   voice input、inspector、subagent 等）を積んでおり、実測 RSS（約 822 MB /
   1.6 GB）の差を Web 表面層だけに归因できない。
   — `~/.dsh/profiles/web/package.json:7-22`
 - ブラウザ初期 JS は `index` 1,216,714 bytes + `vendor` 742,381 bytes。
   xterm chunk（508,747 bytes）は既に遅延読み込みされている。
-  — `dsh-web-frontend/dist/assets/`、`dsh-client-ui-sidebar-terminal/README.md:50`
+  — `dsh-web-frontend/dist/assets/`、`dsh-client-ui-sidebar-terminal/README.md`
 
 ### 判定
 
@@ -76,8 +76,8 @@ status: "draft"
 - プロセス数も必ず減るとは限らない。Web Host + TUI child（PTY）構成なら
   むしろ増え得る。 — TUI README:284-288、`dsh-api-terminal-controller/src/index.ts:536-545`
 - TUI をブラウザへミラーしても、remote pairing、document preview、terminal graphics、
-  clipboard 等で現行 Web GUI と等価ではない。 — `dsh-web-app/README.md:43-45`、
-  TUI `user-guide.en.md:686-697`
+  clipboard 等で現行 Web GUI と等価ではない。 — `dsh-web-app/README.md`、
+  TUI `user-guide.en.md`
 - **結論**: 「軽い」を検証するなら、同じ DSH_HOME・bundle・model・workspace で
   A/B 測定（ホスト RSS、初期転送 bytes、起動時間、プロセス数）を行う必要がある。
   現状の実測だけでは仮説は支持されない。
@@ -118,7 +118,7 @@ status: "draft"
 - DSH の ACP サーバは「standard ACP v1 surface」のみを意図的に公開し、
   `session/load`、削除、fork、追加ディレクトリ、modes、commands、plans、
   terminals、client filesystem operations、elicitation は未対応。
-  — `node_modules/@deepseek-ai/dsh-acp/README.md:32,82`
+  — `node_modules/@deepseek-ai/dsh-acp/README.md`
 
 ### 実務上の含意
 
@@ -135,15 +135,15 @@ status: "draft"
 ### 現状構成
 
 - 2 つの systemd user ユニットが同一 `DSH_HOME=~/.dsh` で起動:
-  `dsh-web.service`（:3080 / public-url ルート）と
-  `dsh-web-agentrouter.service`（:3081 / public-url :8445）。
-  — `~/.config/systemd/user/dsh-web.service:14`、`dsh-web-agentrouter.service:14`
+  `<dsh-web-unit>`（:<port> / public-url ルート）と
+  `<dsh-web-agentrouter-unit>`（:<port> / public-url :<port>）。
+  — `~/.config/systemd/user/<dsh-web-unit>:14`、`<dsh-web-agentrouter-unit>:14`
 - セッションは `~/.dsh/sessions/<workspace-key>/<session-id>/` の
   `session.v4.jsonl.zstd` + `session.lock` に永続化され、両者で共有。
-- :8445 側 Caddy だけが、トークン注入 + 303 → `/gate-done` +
+- :<port> 側 Caddy だけが、トークン注入 + 303 → `/gate-done` +
   `Set-Cookie: SameSite=None; Secure` 書換え + PWA 静的パス例外を持つ。
-  — `/proc/969568/root/etc/caddy/Caddyfile:63-72,110-145`
-- ルート側は `/agent/*` を `https://<host>:8445{uri}` へ 308 リダイレクト。
+  — `<caddy-config-path>:63-72,110-145`
+- ルート側は `/agent/*` を `https://<host>:<port>{uri}` へ 308 リダイレクト。
   — 同 Caddyfile:195-201
 - oauth2-proxy は 4 cookie 系統（`dsh-passkey-agent` / `web` / `staging` / `opencode`）
   で authority を分離している。
@@ -152,46 +152,46 @@ status: "draft"
 
 | 項目 | 変更対象 | 影響 |
 | --- | --- | --- |
-| systemd | `dsh-web.service`、`dsh-web-agentrouter.service` | ExecStart の port/public-url |
-| 補助ユニット | `dsh-web6.service` / `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` | socat :3080 / LAN 転送 :3081 の参照先 |
-| Caddy 内側 | `trial/caddy/Caddyfile.staging` | upstream 統一、Host:8445 固定、PWA 例外 |
+| systemd | `<dsh-web-unit>`、`<dsh-web-agentrouter-unit>` | ExecStart の port/public-url |
+| 補助ユニット | `dsh-web6.service` / `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` | socat :<port> / LAN 転送 :<port> の参照先 |
+| Caddy 内側 | `trial/caddy/Caddyfile.staging` | upstream 統一、Host:<port> 固定、PWA 例外 |
 | Caddy 外側 | `/etc/caddy/Caddyfile` の :14445 / :14443 | `{hostport}` 固定の意図 |
-| compose | `trial/compose.trial.yaml:226-227,133-134` | DSH_*_UPSTREAM と oauth callback |
+| compose | `trial/compose.trial.yaml` | DSH_*_UPSTREAM と oauth callback |
 | route 断片 | `caddy/dsh-routes.caddy` 2 箇所 | `/agent/*` strip ルール |
-| push origin | `~/.dsh/` と `~/.dsh-agentrouter/` の `dsh-mobile-maxxing/push*.json` | :8445 origin の学習状態 |
+| push origin | `<dsh-profile>/` 配下の `<push-subscription-files>` | :<port> origin の学習状態 |
 | ドキュメント | `passkey-gateway/docs/FINAL-SUMMARY.md` 等 3 件 | 現行構成記述が陳腐化 |
-| ランチ URL | `passkey-gateway/inbox/dsh-launch-url-web.txt` | 旧 token の無効化方針 |
-| ブラウザ | 各端末の Preferences に :3080/:3081 痕跡 | 実機の bookmark/PWA 確認が必要 |
+| ランチ URL | `<launch-url-file>` | 旧 token の無効化方針 |
+| ブラウザ | 各端末の Preferences に :<port>/:<port> 痕跡 | 実機の bookmark/PWA 確認が必要 |
 
 - セッション JSONL とホスト側 plugin state は共有なので移行不要。
 - ブラウザ localStorage と Web Push 購読は **Origin キー**。バックエンド統合だけなら
   影響しないが、公開 Origin を変える場合は再登録・再設定が必要。
-  — mobile plugin `README.md:117,136,197`
+  — mobile plugin `README.md`
 - 実行中の PTY / jobs / アクティブ Goal / plan 選択は process-local で失われる。
-  — `docs/subsystems/terminal.md:91`、`docs/subsystems/jobs.md:31`
+  — `docs/subsystems/terminal.md`、`docs/subsystems/jobs.md`
 
 ### 案の比較
 
 | 案 | 内容 | 評価 |
 | --- | --- | --- |
-| A: :3081 を残す | :3080 を停止し両 authority を :3081 へ proxy | **推奨**。trust fence は `--trusted-host` 繰返しで両 authority 許可可。Caddy upstream、--public-url、launch token の更新は必要 |
-| B: :3080 を残す | /agent 接頭辞を廃しルートへ集約 | **非推奨**。PWA cold launch、token 注入 + 303、SameSite 書換え、push origin が壊れる |
+| A: :<port> を残す | :<port> を停止し両 authority を :<port> へ proxy | **推奨**。trust fence は `--trusted-host` 繰返しで両 authority 許可可。Caddy upstream、--public-url、launch token の更新は必要 |
+| B: :<port> を残す | /agent 接頭辞を廃しルートへ集約 | **非推奨**。PWA cold launch、token 注入 + 303、SameSite 書換え、push origin が壊れる |
 | C: 両方残す | gzip 等を調整 | **意味なし**。gzip は既定 gzip level 1 済みで RSS は減らない。 |
 
 - 1 プロセスが複数 authority を信任できる根拠:
   `--trusted-host` は repeatable で、port なし指定は任意ポートに一致。
-  `--public-url` は表示専用で 1 つだけ。 — `docs/user/guide/public-deployments.md:11-25`、
-  `packages/client/connection/README.md:49`
+  `--public-url` は表示専用で 1 つだけ。 — `docs/user/guide/public-deployments.md`、
+  `packages/client/connection/README.md`
 - 案 A でも `--public-url` は 1 つだけなので、片方の authority では
   `DSH_WEB_URL` / 印刷 URL が実際のブラウザ URL と不一致になる（表示上の問題）。
 
 ### 案 A の受け入れ probe（設定変更後・ログイン状態で確認）
 
-- `:8445/`、`/agent/`、`/sw.js`、`/manifest.webmanifest`、
+- `:<port>/`、`/agent/`、`/sw.js`、`/manifest.webmanifest`、
   `/dsh-mobile-maxxing.webmanifest` が従来どおり 302 / 200 を返すこと。
 - ルート `/` が 302 で sign_in へ行き、認証後に API が 403 にならないこと。
 - `/gate-done` の 303 と `SameSite=None; Secure` 書換えが残ること。
-- 旧 :3080 へ直接アクセスしてもリスナーが無いこと（意図した停止の確認）。
+- 旧 :<port> へ直接アクセスしてもリスナーが無いこと（意図した停止の確認）。
 - 既存セッションIDがそのまま再開できること（DSH_HOME 共有の確認）。
 
 ## 未確認事項

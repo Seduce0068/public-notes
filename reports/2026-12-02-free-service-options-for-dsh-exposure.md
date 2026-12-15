@@ -40,7 +40,7 @@ Universal SSL の ECDSA 限定などで、いずれも「無料だが無条件�
 
 前提は前回の実測どおり。
 
-- クライアント（Android docomo）は **IPv4 のみ**。入口に IPv4 到達性が必須。
+- クライアント（Android）は **IPv4 のみ**。入口に IPv4 到達性が必須。
 - パスキーの RP ID は **ドメイン名が必須**で、IP アドレスは使えない。ポートは含まれない。
   よって「恒久的に同じホスト名」が最も重要な要件になる。
 - DSH の主経路は WebSocket で、サーバは既定 2 秒間隔で ping を送る。
@@ -156,8 +156,8 @@ Funnel は 443 / 8443 / 10000 の 3 つしか使えない。現状は 443・8443
 #### 手順の要点
 
 1. myzrok.io で無料サインアップ（クレカ不要）→ `zrok2 enable`。
-2. `zrok2 create name -n public dsh` で予約名を取り、`zrok2 share public 127.0.0.1:14445 -n public:dsh`。
-3. URL は `https://dsh.share.zrok.io`。TLS は zrok 側が自動発行する。
+2. `zrok2 create name -n public dsh` で予約名を取り、`zrok2 share public 127.0.0.1:<local-port> -n public:<name>`。
+3. URL は `https://<reserved-name>.share.zrok.io`。TLS は zrok 側が自動発行する。
 
 #### 制約
 
