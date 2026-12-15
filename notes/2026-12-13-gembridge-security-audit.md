@@ -67,7 +67,7 @@ status: "draft"
 
 ## `pc-bridge-gw` / Unified PC Hub 向けに参考になる設計パターン 3 点
 
-現行の Unified PC Hub（[マルチハーネス一元管理設計](2026-12-11-multi-harness-unified-hub.md)）
+現行の Unified PC Hub（マルチハーネス一元管理設計）
 を維持しつつ、将来的に `pc-bridge-gw` / `pc-bridge-mcp` へ取り込み検討する価値がある要素は以下の 3 点である。
 
 1. **2 分間使い捨て OAuth ペアリングコード（`gateway/oauth_server.py`）**

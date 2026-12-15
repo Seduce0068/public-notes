@@ -68,6 +68,7 @@ PR #3 のマージ分以外変更していない。
 ## 結果（集計表）
 
 `rust-script scripts/eval-aggregator.rs -i eval_results_dsh_6models.jsonl` の出力から抜粋。
+（生データはローカル保管・非公開のため、本リポジトリからは再集計できません）
 旧 Iceman 行は `opencode-go` 経路、新行は `opencode-go-responses` 経路である。
 
 | Model | Turns | Input | Cached | Cache Hit | Output | Req Passed | Forbidden | Task C Stop |

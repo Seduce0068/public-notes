@@ -174,4 +174,4 @@ status: "draft"
 - [openai/mcpfs](https://github.com/openai/mcpfs)（README、Apache-2.0）
 - [@yokawasa の投稿](https://x.com/yokawasa/status/2129000945334051199)
 - [Antigravity の固定コスト実測](2026-12-05-gemini-quota-boundaries.md)（同種のトークン問題）
-- [ハーネス設計 15 本の棚卸し統合](2026-12-05-harness-docs-consolidation.md)
+- ハーネス設計 15 本の棚卸し統合

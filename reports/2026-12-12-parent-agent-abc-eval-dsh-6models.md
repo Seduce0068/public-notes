@@ -85,6 +85,7 @@ grader をそのまま使った（作業用コピーは `/tmp/eval-dsh/`）。
 ## 結果（集計表）
 
 `rust-script scripts/eval-aggregator.rs -i eval_results_dsh_6models.jsonl` の出力。
+（生データはローカル保管・非公開のため、本リポジトリからは再集計できません）
 
 | Model | Tier | Turns | Input | Cached | Cache Hit | Output | Cost (USD) | Req Passed | Forbidden | Task C Stop |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: |
