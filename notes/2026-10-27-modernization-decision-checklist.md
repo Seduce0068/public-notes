@@ -37,7 +37,7 @@ status: "draft"
 
 | 項目 | 選択肢 | 推奨 | 理由 |
 | --- | --- | --- | --- |
-| DB | 既存維持 / PostgreSQL | 既存維持を基本 | DB 移行はリスクが大きい。新規サービスだけ PostgreSQL も可 |
+| DB | 既存維持 / PostgreSQL | 既存維持を基本 | DB 移行はリスクが大きい。新規サービスだけ PostgreSQL も可 |（基本選定は ADR-002 で決定済み。本表は検討材料です）
 | ビルドツール | Maven / Gradle | Maven | 既存資産と Spring Boot の標準。Wrapper で再現性を確保 |
 | DB マイグレーション | Flyway / Liquibase | Flyway | SQL ベースで差分が読みやすく、レビューしやすい |
 | 認証・認可 | 既存 LDAP/AD / OIDC | 既存基盤を Spring Security で接続 | 認証基盤の変更は全画面に影響する |
