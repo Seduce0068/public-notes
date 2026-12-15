@@ -38,7 +38,7 @@ status: "draft"
 ## 事実 1: 既存ログに残っていた reasoning の実体
 
 `Iceman_Contributor_Free-A.events.jsonl` には reasoning の本文とツール呼び出しだけが残り、生の送信ペイロードは無い。
-対応するセッションログ（`session-55649cce-480f-43a5-ba1a-9873d9a00445`）の `assistant/message` には
+対応するセッションログ（`session-00000000-0000-0000-0000-000000000000`）の `assistant/message` には
 `source.replayState` があり、`thinkingSignature` として次が保存されていた（要点のみ）。
 
 - ステップ 1 応答（受理された再送）: `reasoning.summary` が `index: 0`、`reasoning.encrypted` が `index: 1`。

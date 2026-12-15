@@ -207,7 +207,7 @@ effort の効果としては偶然の範囲を出ない。
 ```bash
 # 前回ログの展開と集計
 mkdir -p /tmp/eval-dsh-beam-check/prior-c
-zstd -dc ~/.dsh/sessions/*/session-9217477c-1f4b-4625-8578-95f9136875c2/session.v4.jsonl.zstd \
+zstd -dc ~/.dsh/sessions/*/session-00000000-0000-0000-0000-000000000000/session.v4.jsonl.zstd \
   > /tmp/eval-dsh-beam-check/prior-c/session-9217477c.v4.jsonl
 python3 /tmp/eval-dsh-beam-check/analyze_session.py \
   /tmp/eval-dsh-beam-check/prior-c/session-9217477c.v4.jsonl
