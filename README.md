@@ -7,7 +7,7 @@
 - `adr/`: 汎用アーキテクチャ決定記録（ADR）
 - `notes/`: 技術調査・設計ノート・チェックリスト
 - `reports/`: LLM / エージェント評価レポート・技術サーベイ
-- `templates/`: OKF 準拠ドキュメントテンプレート（ADR / Note / Report）
+- `templates/`: OKF 準拠ドキュメントテンプレート（ADR / Note / Report / Chat）
 - `scripts/`: OKF 検証・インデックス生成・評価集計用の Rust スクリプト
 
 ## ライセンス

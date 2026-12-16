@@ -185,7 +185,7 @@ status: "draft"
 
 ## 参照
 
-- [DSH インストール版ユーザードキュメント](../README.md)
+- DSH インストール版ユーザードキュメント
 - `公開デプロイ（インストール版）`
 - `モデルレジストリ`
 - `dsh-mobile-maxxing README`

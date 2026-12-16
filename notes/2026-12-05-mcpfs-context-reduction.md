@@ -58,7 +58,7 @@ status: "draft"
 
 ## DSH 側の現状
 
-- `<dsh-cordis-patch>` に 12 の MCP サーバー定義がある。
+- `~/.dsh/cordis.patch.yml` に 12 の MCP サーバー定義がある。
   chrome-devtools / context7 / exa / firefox / github / jarvis / memory /
   opencode_console / playwright / rustxng / tavily / web_search。
 - ツール数は概算 180。1 セッションで実際に使うのは数個から十数個で、
@@ -105,7 +105,7 @@ status: "draft"
 | --- | --- | --- |
 | firefox | 37 | mcpfs へ移行（プラグイン `@local/dsh-firefox-mcp` を無効化） |
 | playwright | 25 | mcpfs へ移行（プラグイン `@local/dsh-playwright-mcp` を無効化） |
-| exa | 2 | mcpfs へ移行（`<dsh-cordis-patch>` に `disabled: true`） |
+| exa | 2 | mcpfs へ移行（`~/.dsh/cordis.patch.yml` に `disabled: true`） |
 | memory | 9 | mcpfs へ移行（同ファイルに `disabled: true`） |
 | chrome-devtools | 29 | 直接 MCP のまま（常用） |
 | context7 / github / jarvis / opencode_console / rustxng / tavily / web_search | 残り | 直接 MCP のまま |
@@ -120,9 +120,9 @@ status: "draft"
 - 常駐: systemd user unit `mcpfs-mount.service`（enabled / active）。
   落ちたら 15 秒後に再起動し、`ExecStopPost` で FUSE をアンマウントする。
   npx の初回解決があるため `TimeoutStartSec=900`。
-- トークン: memory の Bearer はマウント時に `<dsh-cordis-patch>` から読み、
+- トークン: memory の Bearer はマウント時に `~/.dsh/cordis.patch.yml` から読み、
   環境変数 `MCPFS_MEM_TOKEN` で渡す。新しい秘密ファイルは作っていない。
-- バイナリ: `<mcpfs-bin-dir>/`（`mcpfs-fusefs`、`mcpfs`）。
+- バイナリ: `~/.local/share/mcpfs/bin/`（`mcpfs-fusefs`、`mcpfs`）。
 
 ### 検証
 
@@ -147,10 +147,10 @@ status: "draft"
 ### ロールバック
 
 - mcpfs を止める: `systemctl --user disable --now mcpfs-mount.service`。
-- 直接 MCP に戻す: `<dsh-cordis-patch>` の `disabled: true` を外し、
+- 直接 MCP に戻す: `~/.dsh/cordis.patch.yml` の `disabled: true` を外し、
   `plugin_manager` で `@local/dsh-firefox-mcp` / `@local/dsh-playwright-mcp` を
   enabled に戻す。プロファイル側の firefox ブロックもコメントを外す。
-- バックアップ: `<dsh-cordis-patch>.bak-mcpfs-20261205-132927`、
+- バックアップ: `~/.dsh/cordis.patch.yml.bak-mcpfs-20261205-132927`、
   `~/.dsh/profiles/web/cordis.patch.yml.bak-mcpfs-20261205-132927`。
 
 ### 残った制約
@@ -174,4 +174,4 @@ status: "draft"
 - [openai/mcpfs](https://github.com/openai/mcpfs)（README、Apache-2.0）
 - [@yokawasa の投稿](https://x.com/yokawasa/status/2129000945334051199)
 - [Antigravity の固定コスト実測](2026-12-05-gemini-quota-boundaries.md)（同種のトークン問題）
-- ハーネス設計 15 本の棚卸し統合
+- ハーネス設計 15 本の棚卸し統合（`2026-12-05-harness-docs-consolidation.md`）

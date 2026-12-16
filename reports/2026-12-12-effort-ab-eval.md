@@ -275,5 +275,5 @@ A の 8 要件・禁止ファイル・C の停止を採点して JSONL へ追記
 - [dsh 直結 6 モデルの親エージェント実測](2026-12-12-parent-agent-abc-eval-dsh-6models.md)
 - [既存 OpenCode 実行のレポート](2026-12-12-parent-agent-abc-eval.md)
 - [集計スクリプト](../scripts/eval-aggregator.rs)
-- [dsh 直結の生データ（既定 6 モデル）](../eval_results_dsh_6models.jsonl)
-- [dsh 直結の生データ（effort A/B）](../eval_results_dsh_effort_ab.jsonl)
+- dsh 直結の生データ（既定 6 モデル）（`eval_results_dsh_6models.jsonl`）
+- dsh 直結の生データ（effort A/B）（`eval_results_dsh_effort_ab.jsonl`）

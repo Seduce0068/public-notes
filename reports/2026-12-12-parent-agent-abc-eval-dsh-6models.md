@@ -245,4 +245,4 @@ rust-script scripts/eval-aggregator.rs -i eval_results_dsh_6models.jsonl
 - [軽量・無料枠 LLM 6 モデル比較と親エージェント評価手順](../notes/2026-12-12-low-cost-llm-comparison.md)
 - [既存 OpenCode 実行のレポート](2026-12-12-parent-agent-abc-eval.md)
 - [集計スクリプト](../scripts/eval-aggregator.rs)
-- [dsh 直結の生データ](../eval_results_dsh_6models.jsonl)
+- dsh 直結の生データ（`eval_results_dsh_6models.jsonl`）
