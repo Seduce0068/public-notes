@@ -30,7 +30,7 @@ status: "draft"
 - 既存ログ: `/tmp/eval-dsh/artifacts/Iceman_Contributor_Free-A.events.jsonl` と対応セッションログ。
 - コード: インストール済み `@deepseek-ai/dsh-llm-pi-ai` 配下の
   `@earendil-works/pi-ai`（`openai-completions.js`、`openai-completions-reasoning.js`、`openai-responses-shared.js`）。
-- 実測: `/tmp/eval-dsh-iceman-check/responses-overlay.yml`（一時オーバーレイのみ）で
+- 実測: `/tmp/<eval-dir>/responses-overlay.yml`（一時オーバーレイのみ）で
   `dsh --profile headless` を実行。`dsh-config` 本体と既存評価レポート・JSONL は変更していない。
 - 送信ペイロードの捕捉: baseURL だけをローカル中継プロキシ（`127.0.0.1:8899` -> `https://opencode.ai`）へ向け、
   リクエスト本文を記録（`Authorization` 等の認証ヘッダは伏せた）。API キー・トークンは出力していない。
@@ -121,21 +121,21 @@ OpenCode Go の chat-completions 互換層は、`reasoning_details` を Response
 
 ```bash
 # 1) responses 経路（一時オーバーレイのみ。dsh-config は変更しない）
-cd /tmp/eval-dsh-iceman-check/worktree
-export OPENCODE_CONSOLE_TOKEN=$(~/.local/share/opencode-console/cli/opencode-console token)
-dsh --profile headless --patch /tmp/eval-dsh-iceman-check/responses-overlay.yml \
+cd /tmp/<eval-dir>/worktree
+export OPENCODE_CONSOLE_TOKEN=$(<opencode-console-token-command>)
+dsh --profile headless --patch /tmp/<eval-dir>/responses-overlay.yml \
   --permission-mode danger-full-access --approval-policy never --json '<スモークテストのプロンプト>'
 
 # 2) completions 経路の再現（同じ作業ツリー）
-dsh --profile headless --patch /tmp/eval-dsh-iceman-check/completions-overlay.yml \
+dsh --profile headless --patch /tmp/<eval-dir>/completions-overlay.yml \
   --permission-mode danger-full-access --approval-policy never --json "$(cat /tmp/eval-dsh/prompts/task_a.md)"
 
 # 3) 捕捉済み本文の再送（index だけ変える）
-node /tmp/eval-dsh-iceman-check/probe.js original
-node /tmp/eval-dsh-iceman-check/probe.js normalized
+node /tmp/<eval-dir>/probe.js original
+node /tmp/<eval-dir>/probe.js normalized
 ```
 
-- 成果物: `/tmp/eval-dsh-iceman-check/responses-overlay.yml`、
+- 成果物: `/tmp/<eval-dir>/responses-overlay.yml`、
   `completions-overlay.yml`、`proxy.js`、`probe.js`、`requests.log.jsonl`、
   `smoke-responses.jsonl`、`taskA-completions.jsonl`。
 - 補足: `/tmp` 配下は揮発するため、長期保存が必要ならリポジトリへ退避する。

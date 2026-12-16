@@ -16,7 +16,7 @@ status: "draft"
 ## 結論（3 つの問いへの回答）
 
 1. **接続方式**: はい。PC 上で `dsh web` が動き、ブラウザから接続する形です。
-   DSH 本体は loopback（127.0.0.1:3080 / 3081）だけで待ち、外部公開は
+   DSH 本体は loopback（127.0.0.1:<port> / 3081）だけで待ち、外部公開は
    Tailscale Serve + Caddy + oauth2-proxy（OIDC / passkey）が担当します。
 2. **TUI が軽いか**: 現時点では**比較できません**。実行版 0.2.3-alpha.2 には
    同梱の `tui` プロファイル・テンプレート・TUI アプリ bundle が存在せず、
@@ -43,14 +43,14 @@ status: "draft"
 
 | 要素 | 観測結果 |
 | --- | --- |
-| DSH プロセス | :3081（public-url :8445）と :3080（public-url ルート）の 2 つ |
-| リスナー | 127.0.0.1:3080 / 127.0.0.1:3081 のみ（直接の外部到達は不可） |
-| 外部公開 | `tailscale serve status`: `:8445 (tailnet only)` → 127.0.0.1:14445 |
-| 認証 | Caddy `forward_auth` → oauth2-proxy（127.0.0.1:14180〜14183）→ OIDC :8443 |
-| 経路分離 | `:8445` の `/agent/*` → :3081、それ以外 → :3080 |
-| 現セッション | `DSH_WEB_URL=https://...:8445/`、`DSH_PROFILE_DIR=.../profiles/web` |
+| DSH プロセス | :<port>（public-url :<port>）と :<port>（public-url ルート）の 2 つ |
+| リスナー | 127.0.0.1:<port> / 127.0.0.1:<port> のみ（直接の外部到達は不可） |
+| 外部公開 | `tailscale serve status`: `:<port> (tailnet only)` → 127.0.0.1:14445 |
+| 認証 | Caddy `forward_auth` → oauth2-proxy（127.0.0.1:<oauth2-proxy-ports>）→ OIDC :<port> |
+| 経路分離 | `:<port>` の `/agent/*` → :<port>、それ以外 → :<port> |
+| 現セッション | `DSH_WEB_URL=https://...:<port>/`、`DSH_PROFILE_DIR=.../profiles/web` |
 
-- `curl -L https://...:8445/` は 200 で認証 interaction ページへリダイレクトされる。
+- `curl -L https://...:<port>/` は 200 で認証 interaction ページへリダイレクトされる。
   これは「ログイン済み」ではなく「認証ゲートに到達できた」ことを示す。
 - 公式ドキュメントは、loopback で待つ Web GUI を別マシンのブラウザから使うには
   リバースプロキシが必要と明記する。Host 保持、マウント接頭辞の除去、Upgrade 転送、
@@ -118,7 +118,7 @@ status: "draft"
 
 ### スマホ接続
 
-- `tailscale serve status` の `:8445` は `tailnet only`。スマホが同じ tailnet に
+- `tailscale serve status` の `:<port>` は `tailnet only`。スマホが同じ tailnet に
   参加していない場合はこの経路で到達できない。ACL と DSH 認証も別途必要。
 - PWA / Web Push には HTTPS または localhost が必要。Tailscale の
   `https://<tailnet>` は要件を満たす。 — プラグイン `README.md:30`、
@@ -148,13 +148,13 @@ status: "draft"
 
 ## 推奨される次の一手
 
-1. スマホで tailnet に参加し `https://...:8445/` を開き、PWA 追加と設定画面の
+1. スマホで tailnet に参加し `https://...:<port>/` を開き、PWA 追加と設定画面の
    テスト通知を実機確認する。公式保証ではないため、不具合はプラグイン側として扱う。
 2. TUI を使いたい場合は、まず `dsh --help` の例が「カスタムプロファイルの例」である
    ことを踏まえ、公式に TUI bundle が提供されるかを確認する。現状の代替は
    Web 内のサイドバーターミナルまたは `dsh headless` である。
-3. メモリ削減が目的なら、2 つの web インスタンス（:3080 / :3081）の役割を
-   洗い直し、統合できるか検討する。ただし `:8445` の `/agent/*` 振り分けなど
+3. メモリ削減が目的なら、2 つの web インスタンス（:<port> / :<port>）の役割を
+   洗い直し、統合できるか検討する。ただし `:<port>` の `/agent/*` 振り分けなど
    ルート設計上の理由があるため、構成変更前に経路を確認する。
 
 ## 調査プロトコルとモデル

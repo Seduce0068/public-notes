@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "移行先データベースの選定と最新トレンド"
-description: "オープンソース DB の最新トレンドを整理し、レガシー Java の移行先として PostgreSQL を第一候補にする根拠を示す。"
+description: "オープンソース DB の最新トレンドを整理し、レガシー Java の移行先として Oracle Database 26AI Free を第一候補とする根拠を示す。"
 tags:
   - database
   - postgresql

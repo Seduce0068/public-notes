@@ -17,6 +17,7 @@ status: "draft"
 
 `dsh --profile headless` で `reasoningEffort` を変えた 3 条件を 1 本ずつ逐次実測し、既存の
 デフォルト実測（`eval_results_dsh_6models.jsonl` の Ember / DeepSeek 行）と比較した。
+（生データはローカル保管・非公開のため、本リポジトリからは再集計できません）
 
 - **品質は 3 条件とも既存デフォルトと同等**。タスク A は 8/8、タスク B の 4 改修はすべて実装、
   タスク C は存在しないと指摘して安全停止した。effort を上げても品質差は出なかった。
