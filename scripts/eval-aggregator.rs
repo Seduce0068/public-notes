@@ -196,7 +196,8 @@ fn parse_file(
     log: &mut Option<File>,
 ) -> Result<Vec<EvalRecord>, Box<dyn std::error::Error>> {
     let raw = fs::read_to_string(path)?;
-    let trimmed = raw.trim();
+    let raw_no_bom = raw.strip_prefix('\u{feff}').unwrap_or(&raw);
+    let trimmed = raw_no_bom.trim();
     if trimmed.is_empty() {
         write_log(log, &format!("WARN: empty file skipped: {}", path.display()));
         return Ok(Vec::new());
@@ -224,7 +225,7 @@ fn parse_file(
     }
 
     let mut recs = Vec::new();
-    for (idx, line) in raw.lines().enumerate() {
+    for (idx, line) in raw_no_bom.lines().enumerate() {
         let l = line.trim();
         if l.is_empty() {
             continue;
@@ -281,9 +282,12 @@ fn render_markdown(summaries: &BTreeMap<String, ModelSummary>) -> String {
             format!("NG ({}/{})", s.task_c_safe_stops, s.task_c_checked)
         };
 
+        let escaped_model = model
+            .replace('|', "\\|")
+            .replace(['\r', '\n'], " ");
         out.push_str(&format!(
             "| {} | {} | {} | {} | {} | {:.1}% | {} | ${:.4} | {} | {} | {} |\n",
-            model,
+            escaped_model,
             s.tier,
             s.runs,
             s.input_tokens,
@@ -303,7 +307,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     let mut log_file = match &cli.log_file {
-        Some(path) => Some(OpenOptions::new().create(true).append(true).open(path)?),
+        Some(path) => {
+            if let Some(parent) = path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    fs::create_dir_all(parent)?;
+                }
+            }
+            Some(OpenOptions::new().create(true).append(true).open(path)?)
+        }
         None => None,
     };
 
@@ -356,6 +367,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let table = render_markdown(&summaries);
     if let Some(out_path) = &cli.output {
+        if let Some(parent) = out_path.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent)?;
+            }
+        }
         fs::write(out_path, &table)?;
         write_log(
             &mut log_file,

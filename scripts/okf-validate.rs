@@ -79,8 +79,12 @@ fn run() -> Result<usize, String> {
         if !path.is_dir() {
             continue;
         }
-        for entry in fs::read_dir(&path).map_err(|e| format!("read {}: {e}", path.display()))? {
-            let entry = entry.map_err(|e| format!("read {}: {e}", path.display()))?;
+        let mut entries = fs::read_dir(&path)
+            .map_err(|e| format!("read {}: {e}", path.display()))?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| format!("read {}: {e}", path.display()))?;
+        entries.sort_by_key(|entry| entry.file_name());
+        for entry in entries {
             let file = entry.path();
             if file.extension().and_then(|ext| ext.to_str()) != Some("md") {
                 continue;
@@ -95,6 +99,14 @@ fn run() -> Result<usize, String> {
                 checked += 1;
                 if let Err(message) = validate_reserved(&text) {
                     failures.push(Failure { file: display(&file), message });
+                }
+                if let Some(found) = find_local_path(&text) {
+                    failures.push(Failure {
+                        file: display(&file),
+                        message: format!(
+                            "local absolute path leaked: `{found}`; fix: replace /home/<user>/ with ~/ or inline code"
+                        ),
+                    });
                 }
                 continue;
             }
@@ -128,6 +140,14 @@ fn run() -> Result<usize, String> {
         };
         for message in messages {
             failures.push(Failure { file: display(&file), message });
+        }
+        if let Some(found) = find_local_path(&text) {
+            failures.push(Failure {
+                file: display(&file),
+                message: format!(
+                    "local absolute path leaked: `{found}`; fix: replace /home/<user>/ with ~/ or inline code"
+                ),
+            });
         }
     }
 
@@ -177,7 +197,7 @@ fn validate_file_rules(root: &Path, file: &Path, name: &str, text: &str) -> Vec<
     // Filename convention.
     let stem = name.trim_end_matches(".md");
     let valid_name = if dir == "adr" {
-        stem.starts_with("ADR-") && is_kebab(stem.splitn(3, '-').nth(2).unwrap_or(""))
+        is_valid_adr_stem(stem)
     } else {
         has_date_prefix(stem)
     };
@@ -194,9 +214,18 @@ fn validate_file_rules(root: &Path, file: &Path, name: &str, text: &str) -> Vec<
         ));
     }
 
-    // Repo-relative Markdown links must resolve.
-    for target in markdown_links(text) {
-        if target.starts_with("http://") || target.starts_with("https://") || target.starts_with('#') || target.starts_with("mailto:") {
+    // Repo-relative Markdown links must resolve inside the repository root.
+    let root_canon = root.canonicalize().ok();
+    for raw_target in markdown_links(text) {
+        let target = raw_target
+            .strip_prefix('<')
+            .and_then(|s| s.strip_suffix('>'))
+            .unwrap_or(&raw_target);
+        if target.starts_with("http://")
+            || target.starts_with("https://")
+            || target.starts_with('#')
+            || target.starts_with("mailto:")
+        {
             continue;
         }
         if target.contains("://") || target.starts_with('/') || target.starts_with('~') {
@@ -205,14 +234,43 @@ fn validate_file_rules(root: &Path, file: &Path, name: &str, text: &str) -> Vec<
             ));
             continue;
         }
-        let resolved = file.parent().unwrap_or(root).join(&target);
+        let path_part = target
+            .split('#')
+            .next()
+            .unwrap_or("")
+            .split('?')
+            .next()
+            .unwrap_or("");
+        if path_part.is_empty() {
+            continue;
+        }
+        let resolved = file.parent().unwrap_or(root).join(path_part);
         if !resolved.exists() {
             out.push(format!(
                 "relative link does not resolve: `{target}`; fix: link an existing repo file or rewrite as inline code"
             ));
+            continue;
+        }
+        if let (Some(ref rc), Ok(tc)) = (&root_canon, resolved.canonicalize()) {
+            if !tc.starts_with(rc) {
+                out.push(format!(
+                    "link escapes the repository: `{target}`; fix: link an existing repo file or rewrite as inline code"
+                ));
+            }
         }
     }
     out
+}
+
+fn is_valid_adr_stem(stem: &str) -> bool {
+    let mut parts = stem.splitn(3, '-');
+    let prefix = parts.next().unwrap_or("");
+    let num = parts.next().unwrap_or("");
+    let slug = parts.next().unwrap_or("");
+    prefix == "ADR"
+        && !num.is_empty()
+        && num.bytes().all(|b| b.is_ascii_digit())
+        && is_kebab(slug)
 }
 
 fn has_date_prefix(stem: &str) -> bool {
@@ -260,18 +318,18 @@ fn markdown_links(text: &str) -> Vec<String> {
         if in_fence {
             continue;
         }
-        let mut rest = line;
-        while let Some(open) = rest.find("](") {
-            let after = &rest[open + 2..];
+        let mut offset = 0usize;
+        while let Some(rel_open) = line[offset..].find("](") {
+            let open = offset + rel_open;
+            let after = &line[open + 2..];
             let Some(close) = after.find(')') else { break };
             let target = after[..close].split_whitespace().next().unwrap_or("");
-            // Skip inline code spans by checking the opening bracket is not inside a backtick pair.
-            let before = &rest[..open];
-            let backticks = before.chars().filter(|c| *c == '`').count();
+            // Skip inline code spans using cumulative backtick parity from the start of the line.
+            let backticks = line[..open].chars().filter(|c| *c == '`').count();
             if backticks % 2 == 0 && !target.is_empty() {
                 out.push(target.to_string());
             }
-            rest = &after[close + 1..];
+            offset = open + 2 + close + 1;
         }
     }
     out
@@ -484,6 +542,12 @@ fn is_rfc3339_with_offset(value: &str) -> bool {
     {
         return false;
     }
+    let middle = &bytes[19..bytes.len() - 6];
+    let frac_ok = middle.is_empty()
+        || (middle.len() >= 2 && middle[0] == b'.' && middle[1..].iter().all(u8::is_ascii_digit));
+    if !frac_ok {
+        return false;
+    }
     let offset = &bytes[bytes.len() - 6..];
     (offset[0] == b'+' || offset[0] == b'-')
         && offset[3] == b':'
@@ -491,6 +555,74 @@ fn is_rfc3339_with_offset(value: &str) -> bool {
         && offset[2].is_ascii_digit()
         && offset[4].is_ascii_digit()
         && offset[5].is_ascii_digit()
-        && number_u8(bytes.len() - 5..bytes.len() - 3).map_or(true, |hour| hour <= 23)
-        && number_u8(bytes.len() - 2..bytes.len()).map_or(true, |minute| minute <= 59)
+        && number_u8(bytes.len() - 5..bytes.len() - 3).is_some_and(|hour| hour <= 23)
+        && number_u8(bytes.len() - 2..bytes.len()).is_some_and(|minute| minute <= 59)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rfc3339_rejects_garbage_and_accepts_fractional() {
+        assert!(is_rfc3339_with_offset("2026-12-17T01:23:45+09:00"));
+        assert!(is_rfc3339_with_offset("2026-12-17T01:23:45.123456-05:00"));
+        assert!(!is_rfc3339_with_offset("2026-12-17T01:23:45GARBAGE+09:00"));
+        assert!(!is_rfc3339_with_offset("2026-12-17T01:23:45.+09:00"));
+        assert!(!is_rfc3339_with_offset("2026-12-17T01:23:45Z"));
+        assert!(!is_rfc3339_with_offset("2026-12-17T01:23:45+25:00"));
+    }
+
+    #[test]
+    fn adr_stem_requires_numeric_id() {
+        assert!(is_valid_adr_stem("ADR-001-combini-e-receipt"));
+        assert!(!is_valid_adr_stem("ADR-foo-bar"));
+        assert!(!is_valid_adr_stem("ADR--bar"));
+        assert!(!is_valid_adr_stem("ADR-001-BadCase"));
+    }
+
+    #[test]
+    fn markdown_links_respects_cumulative_backticks() {
+        let line = "See [ok](a.md) and `[ignored](b.md)` then [also-ok](c.md).";
+        assert_eq!(markdown_links(line), vec!["a.md", "c.md"]);
+        let line2 = "Code `prefix [x](a.md) and [y](b.md)` end";
+        assert!(markdown_links(line2).is_empty());
+    }
+
+    #[test]
+    fn repo_relative_link_escape_and_fragment_check() {
+        let tmp = std::env::temp_dir().join(format!("okf-validate-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let root = tmp.join("repo");
+        let notes = root.join("notes");
+        let outside = tmp.join("outside.md");
+        fs::create_dir_all(&notes).unwrap();
+        fs::write(&outside, "# outside
+").unwrap();
+        fs::write(root.join("README.md"), "# readme
+").unwrap();
+
+        let doc = notes.join("2026-12-17-sample.md");
+        let text = r#"---
+type: Note
+title: "T"
+description: "D"
+tags:
+  - okf
+generated:
+  by: test
+  at: "2026-12-17T01:00:00+09:00"
+---
+
+## Body
+
+[ok](../README.md#sec) [esc](../../outside.md)
+"#;
+        fs::write(&doc, text).unwrap();
+
+        let errs = validate_file_rules(&root, &doc, "2026-12-17-sample.md", text);
+        let _ = fs::remove_dir_all(&tmp);
+        assert_eq!(errs.len(), 1, "expected only escape error, got: {errs:?}");
+        assert!(errs[0].contains("link escapes the repository"), "got: {:?}", errs);
+    }
 }
