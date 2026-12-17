@@ -57,7 +57,7 @@ revert と手修正が増えない、CI 成功率が下がらないことであ�
 
 ## PoC: before
 
-対象 repo は `Policy_discussion_casualconversation` とする。
+対象 repo は `<private-notes-repo>` とする。
 変更前に次のコマンドを実行した。
 
 ```bash
