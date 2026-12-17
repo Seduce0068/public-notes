@@ -1,6 +1,11 @@
 # ローカル実行環境（ブラウザプロファイル等）
 .opencode/
 
+# ローカル環境変数・シークレット
+.env
+.env.*
+!.env.example
+
 # 一般的な生成物
 node_modules/
 target/
