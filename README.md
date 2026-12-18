@@ -4,6 +4,7 @@
 
 ## 構成とエントリーポイント
 
+- [AGENTS.md](./AGENTS.md): コントリビュータ・AI エージェント向け規約（Tier 0 公開境界・OKF 検証手順）
 - [index.md](./index.md): 全公開ドキュメントの統合索引
 - [adr/](./adr/index.md): 汎用アーキテクチャ決定記録（ADR）
 - [notes/](./notes/index.md): 技術調査・設計ノート・チェックリスト
