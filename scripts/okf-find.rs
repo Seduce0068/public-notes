@@ -130,12 +130,19 @@ fn run() -> Result<bool, String> {
 }
 
 fn parse_args() -> Result<Options, String> {
+    parse_args_from(env::args().skip(1))
+}
+
+fn parse_args_from<I>(args: I) -> Result<Options, String>
+where
+    I: IntoIterator<Item = String>,
+{
     let mut options = Options {
         root: PathBuf::from("."),
         ..Options::default()
     };
 
-    let mut args = env::args().skip(1);
+    let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--type" => options.doc_type = Some(next_value(&mut args, "--type")?),
@@ -224,7 +231,7 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<Entry>) -> Result<(), String> {
             .field("title")
             .filter(|value| !value.is_empty())
             .map(str::to_string)
-            .unwrap_or_else(|| name.trim_end_matches(".md").to_string());
+            .unwrap_or_else(|| name.strip_suffix(".md").unwrap_or(&name).to_string());
 
         out.push(Entry {
             path: format!("{prefix}/{name}"),
@@ -242,6 +249,7 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<Entry>) -> Result<(), String> {
 }
 
 fn parse_frontmatter(text: &str) -> Option<Metadata> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut lines = text.lines();
     if lines.next()?.trim() != "---" {
         return None;
@@ -283,11 +291,20 @@ fn parse_block(lines: &[&str]) -> Option<Metadata> {
 
         if tags_mode {
             let trimmed = line.trim();
-            if let Some(item) = trimmed.strip_prefix('-') {
+            if trimmed.is_empty() || trimmed.starts_with('#') {
+                continue;
+            }
+            if let Some(item) = trimmed
+                .strip_prefix("- ")
+                .or_else(|| trimmed.strip_prefix("-\t"))
+            {
                 let item = item.trim();
                 if !item.is_empty() {
                     metadata.tags.push(unquote(item));
                 }
+                continue;
+            }
+            if trimmed == "-" {
                 continue;
             }
             tags_mode = false;
@@ -342,7 +359,6 @@ fn parse_block(lines: &[&str]) -> Option<Metadata> {
 fn parse_flow_list(value: &str) -> Vec<String> {
     let inner = value.trim();
     let inner = inner.strip_prefix('[').unwrap_or(inner);
-    let inner = inner.strip_suffix(']').unwrap_or(inner);
 
     let mut items = Vec::new();
     let mut current = String::new();
@@ -359,6 +375,7 @@ fn parse_flow_list(value: &str) -> Vec<String> {
             }
             None => match ch {
                 '"' | '\'' => quote = Some(ch),
+                ']' => break,
                 ',' => {
                     let item = current.trim();
                     if !item.is_empty() {
@@ -445,4 +462,98 @@ fn clean(value: &str) -> String {
         .replace('\t', " ")
         .replace('\n', " ")
         .replace('\r', " ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn unique_test_dir(prefix: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        env::temp_dir().join(format!("{prefix}-{}-{nanos}", std::process::id()))
+    }
+
+    #[test]
+    fn parse_frontmatter_supports_bom_block_tags_comments_and_flow_lists() {
+        let block_doc = "\u{feff}---\ntitle: \"Multi\n  line\"\ntype: note\nstatus: active\ntags:\n  # primary tags\n  - rust\n\n  - 'okf'\ndescription: sample\n---\nbody\n";
+        let meta = parse_frontmatter(block_doc).expect("valid frontmatter");
+        assert_eq!(meta.field("title"), Some("Multi line"));
+        assert_eq!(meta.field("type"), Some("note"));
+        assert_eq!(meta.tags, vec!["rust", "okf"]);
+
+        let flow_doc = "---\ntitle: Flow\ntags: [alpha, \"beta, gamma\"] # trailing comment\n---\n";
+        let flow_meta = parse_frontmatter(flow_doc).expect("valid flow frontmatter");
+        assert_eq!(flow_meta.tags, vec!["alpha", "beta, gamma"]);
+
+        assert!(parse_frontmatter("---\ntitle: \"unclosed\n---\n").is_none());
+        assert!(parse_frontmatter("no frontmatter").is_none());
+    }
+
+    #[test]
+    fn options_matches_filters_and_case_folding() {
+        let entry = Entry {
+            path: "notes/2026-12-17-example.md".to_string(),
+            title: "Policy Review".to_string(),
+            description: "Determinism check".to_string(),
+            doc_type: "Note".to_string(),
+            status: "Active".to_string(),
+            tags: vec!["Rust".to_string(), "OKF".to_string()],
+        };
+
+        let opts = Options {
+            doc_type: Some("note".to_string()),
+            status: Some("active".to_string()),
+            tags: vec!["rust".to_string(), "okf".to_string()],
+            text: Some("determinism".to_string()),
+            ..Options::default()
+        };
+        assert!(opts.matches(&entry));
+
+        let missing_tag = Options {
+            tags: vec!["rust".to_string(), "missing".to_string()],
+            ..Options::default()
+        };
+        assert!(!missing_tag.matches(&entry));
+    }
+
+    #[test]
+    fn parse_args_from_validates_flags_and_dir_allowlist() {
+        let ok = parse_args_from(
+            ["--dir", "notes", "--tag", "a", "--tag", "b", "-l"]
+                .into_iter()
+                .map(str::to_string),
+        )
+        .unwrap();
+        assert_eq!(ok.dir.as_deref(), Some("notes"));
+        assert_eq!(ok.tags, vec!["a", "b"]);
+        assert!(ok.paths_only);
+
+        assert!(
+            parse_args_from(["--dir", "../etc"].into_iter().map(str::to_string)).is_err()
+        );
+        assert!(parse_args_from(["--tag"].into_iter().map(str::to_string)).is_err());
+        assert!(parse_args_from(["--unknown"].into_iter().map(str::to_string)).is_err());
+    }
+
+    #[test]
+    fn walk_is_deterministic_and_skips_reserved_and_hidden_files() {
+        let dir = unique_test_dir("okf-find-test");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("index.md"), "# index\n").unwrap();
+        fs::write(dir.join("log.md"), "# log\n").unwrap();
+        fs::write(dir.join(".secret.md"), "---\ntitle: Secret\n---\n").unwrap();
+        fs::write(dir.join("b.md"), "---\ntitle: B\ntype: note\n---\n").unwrap();
+        fs::write(dir.join("a.md"), "---\ntitle: A\ntype: note\n---\n").unwrap();
+
+        let mut entries = Vec::new();
+        walk(&dir, "notes", &mut entries).unwrap();
+        let paths: Vec<&str> = entries.iter().map(|e| e.path.as_str()).collect();
+        assert_eq!(paths, vec!["notes/a.md", "notes/b.md"]);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
