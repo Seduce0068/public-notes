@@ -1,0 +1,35 @@
+name: okf-check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: okf-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  okf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      # Both checkers are std-only Rust, so rustc is enough without installing rust-script.
+      - name: Validate OKF frontmatter
+        run: >-
+          rustc --edition 2021 -O scripts/okf-validate.rs -o "${RUNNER_TEMP}/okf-validate" &&
+          "${RUNNER_TEMP}/okf-validate"
+
+      - name: Check OKF index freshness
+        run: >-
+          rustc --edition 2021 -O scripts/okf-index.rs -o "${RUNNER_TEMP}/okf-index" &&
+          "${RUNNER_TEMP}/okf-index" --check
