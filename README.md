@@ -1,6 +1,8 @@
 # public-notes
 
-汎用的な技術設計・AI エージェント運用・モダナイゼーション・評価ベンチマークの知見を Open Knowledge Format (OKF) で整理した公開ナレッジベースです。公開プロジェクト全体の導線は [Seduce0068/showcase](https://github.com/Seduce0068/showcase) を参照してください。
+汎用的な技術設計・AI エージェント運用・モダナイゼーション・評価ベンチマークの知見を
+Open Knowledge Format (OKF) で整理した公開ナレッジベースです。
+公開プロジェクト全体の導線は [Seduce0068/showcase](https://github.com/Seduce0068/showcase) を参照してください。
 
 ## 構成とエントリーポイント
 
