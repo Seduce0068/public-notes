@@ -7,5 +7,8 @@
   },
   "MD024": {
     "siblings_only": true
+  },
+  "MD033": {
+    "allowed_elements": ["caddy-config-path", "cwd", "dsh-profile", "dsh-web-agentrouter-unit", "dsh-web-unit", "eval-dir", "global-agents-md", "home", "host", "id", "launch-url-file", "local-port", "m", "model", "name", "oauth2-proxy-ports", "opencode-console-token-command", "package", "pkg", "port", "private-notes-repo", "project", "push-subscription-files", "reserved-name", "session-id", "tailnet", "version", "workspace", "workspace-key"]
   }
 }
