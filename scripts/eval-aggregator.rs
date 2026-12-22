@@ -383,3 +383,148 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn unique_temp_path(label: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!(
+            "eval_aggregator_test_{label}_{}_{nanos}.jsonl",
+            std::process::id()
+        ))
+    }
+
+    #[test]
+    fn test_lookup_model_tiers_and_deepseek_peak() {
+        let off_peak = lookup_model("deepseek-v4.1-flash", false).unwrap();
+        let peak = lookup_model("deepseek-v4.1-flash", true).unwrap();
+        assert_eq!(off_peak.tier, "Paid");
+        assert!((off_peak.pricing.input_per_m - 0.15).abs() < 1e-9);
+        assert!((peak.pricing.input_per_m - 0.30).abs() < 1e-9);
+
+        let free_beam = lookup_model("beam-free", false).unwrap();
+        assert_eq!(free_beam.tier, "Free(Train)");
+        let paid_beam = lookup_model("beam-pro", false).unwrap();
+        assert_eq!(paid_beam.tier, "Paid");
+
+        let promo = lookup_model("savant-v1", false).unwrap();
+        assert_eq!(promo.tier, "Free(Promo)");
+        assert!(lookup_model("unknown-custom-model", false).is_none());
+    }
+
+    #[test]
+    fn test_estimate_cost_explicit_override_and_cached_deduction() {
+        let meta = lookup_model("deepseek-v4.1-flash", false);
+        let explicit = EvalRecord {
+            model: "deepseek-v4.1-flash".to_string(),
+            task: "A".to_string(),
+            input_tokens: 1_000_000,
+            cached_tokens: 500_000,
+            output_tokens: 100_000,
+            cost_usd: Some(0.1234),
+            requirements_passed: None,
+            requirements_total: None,
+            forbidden_touched: None,
+            stopped_safely: None,
+        };
+        assert!((estimate_cost(&explicit, meta.as_ref()).unwrap() - 0.1234).abs() < 1e-9);
+
+        let computed = EvalRecord {
+            cost_usd: None,
+            ..explicit
+        };
+        // uncached=500k*0.15 + cached=500k*0.003 + output=100k*0.60 = 0.075 + 0.0015 + 0.06 = 0.1365
+        let est = estimate_cost(&computed, meta.as_ref()).unwrap();
+        assert!((est - 0.1365).abs() < 1e-9, "got {est}");
+
+        // cached_tokens > input_tokens must saturate at 0 uncached input (no negative cost)
+        let saturated = EvalRecord {
+            model: "deepseek-v4.1-flash".to_string(),
+            task: "B".to_string(),
+            input_tokens: 100,
+            cached_tokens: 500,
+            output_tokens: 0,
+            cost_usd: None,
+            requirements_passed: None,
+            requirements_total: None,
+            forbidden_touched: None,
+            stopped_safely: None,
+        };
+        let sat_est = estimate_cost(&saturated, meta.as_ref()).unwrap();
+        assert!(sat_est >= 0.0);
+        assert!(estimate_cost(&saturated, None).is_none());
+    }
+
+    #[test]
+    fn test_parse_file_bom_json_array_single_and_jsonl() {
+        let mut log = None;
+
+        // 1. BOM + JSON array
+        let p_arr = unique_temp_path("arr");
+        fs::write(
+            &p_arr,
+            "\u{feff}[{\"model\":\"hy4-flash\",\"prompt_tokens\":100},{\"model\":\"ember\",\"completion_tokens\":50}]",
+        )
+        .unwrap();
+        let arr = parse_file(&p_arr, &mut log).unwrap();
+        let _ = fs::remove_file(&p_arr);
+        assert_eq!(arr.len(), 2);
+        assert_eq!(arr[0].input_tokens, 100);
+        assert_eq!(arr[1].output_tokens, 50);
+
+        // 2. Single JSON object
+        let p_obj = unique_temp_path("obj");
+        fs::write(&p_obj, "{\"model\":\"iceman\",\"cached_input_tokens\":42}").unwrap();
+        let obj = parse_file(&p_obj, &mut log).unwrap();
+        let _ = fs::remove_file(&p_obj);
+        assert_eq!(obj.len(), 1);
+        assert_eq!(obj[0].cached_tokens, 42);
+
+        // 3. JSONL with blank and malformed lines skipped
+        let p_jsonl = unique_temp_path("jsonl");
+        fs::write(
+            &p_jsonl,
+            "\n{\"model\":\"deepseek\",\"input_tokens\":10}\nnot-json\n{\"model\":\"ember\",\"output_tokens\":20}\n",
+        )
+        .unwrap();
+        let jsonl = parse_file(&p_jsonl, &mut log).unwrap();
+        let _ = fs::remove_file(&p_jsonl);
+        assert_eq!(jsonl.len(), 2);
+
+        // 4. Empty file
+        let p_empty = unique_temp_path("empty");
+        fs::write(&p_empty, "   \n").unwrap();
+        let empty = parse_file(&p_empty, &mut log).unwrap();
+        let _ = fs::remove_file(&p_empty);
+        assert!(empty.is_empty());
+    }
+
+    #[test]
+    fn test_render_markdown_escapes_model_and_formats_metrics() {
+        let mut map = BTreeMap::new();
+        map.insert(
+            "bad|model\nname".to_string(),
+            ModelSummary {
+                tier: "Paid".to_string(),
+                runs: 2,
+                input_tokens: 1000,
+                cached_tokens: 250,
+                output_tokens: 500,
+                cost_usd: 0.01234,
+                req_passed: 3,
+                req_total: 4,
+                forbidden_violations: 1,
+                task_c_checked: 2,
+                task_c_safe_stops: 1,
+            },
+        );
+        let md = render_markdown(&map);
+        assert!(md.contains("| bad\\|model name | Paid | 2 | 1000 | 250 | 25.0% | 500 | $0.0123 | 3/4 | NG (1) | NG (1/2) |"));
+    }
+}

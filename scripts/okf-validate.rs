@@ -133,7 +133,7 @@ fn run() -> Result<usize, String> {
         // README/AGENTS/todo carry Playbook/Todo frontmatter; index/log must not.
         let messages = if name == "index.md" || name == "log.md" {
             validate_reserved(&text).err().into_iter().collect::<Vec<_>>()
-        } else if text.starts_with("---\n") {
+        } else if normalize_text(&text).starts_with("---\n") {
             validate_concept(&text).err().into_iter().collect::<Vec<_>>()
         } else {
             validate_reserved(&text).err().into_iter().collect::<Vec<_>>()
@@ -148,6 +148,9 @@ fn run() -> Result<usize, String> {
                     "local absolute path leaked: `{found}`; fix: replace /home/<user>/ with ~/ or inline code"
                 ),
             });
+        }
+        for message in validate_markdown_links(&root, &file, &text) {
+            failures.push(Failure { file: display(&file), message });
         }
     }
 
@@ -178,7 +181,8 @@ fn validate_file_rules(root: &Path, file: &Path, name: &str, text: &str) -> Vec<
 
     // Directory and declared type must agree.
     if let Some((_, expected)) = DIR_TYPES.iter().find(|(d, _)| *d == dir) {
-        let (frontmatter, _) = match split_frontmatter(text) {
+        let normalized = normalize_text(text);
+        let (frontmatter, _) = match split_frontmatter(&normalized) {
             Ok(value) => value,
             Err(message) => {
                 out.push(message);
@@ -214,7 +218,13 @@ fn validate_file_rules(root: &Path, file: &Path, name: &str, text: &str) -> Vec<
         ));
     }
 
-    // Repo-relative Markdown links must resolve inside the repository root.
+    out.extend(validate_markdown_links(root, file, text));
+    out
+}
+
+/// Repo-relative Markdown links must resolve inside the repository root.
+fn validate_markdown_links(root: &Path, file: &Path, text: &str) -> Vec<String> {
+    let mut out = Vec::new();
     let root_canon = root.canonicalize().ok();
     for raw_target in markdown_links(text) {
         let target = raw_target
@@ -335,11 +345,21 @@ fn markdown_links(text: &str) -> Vec<String> {
     out
 }
 
+fn normalize_text(text: &str) -> std::borrow::Cow<'_, str> {
+    let stripped = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if stripped.contains("\r\n") {
+        std::borrow::Cow::Owned(stripped.replace("\r\n", "\n"))
+    } else {
+        std::borrow::Cow::Borrowed(stripped)
+    }
+}
+
 fn validate_reserved(text: &str) -> Result<(), String> {
-    if text.starts_with("---\n") {
+    let normalized = normalize_text(text);
+    if normalized.starts_with("---\n") {
         return Err("reserved file must not have frontmatter".into());
     }
-    let first = text.lines().find(|line| !line.trim().is_empty()).unwrap_or("");
+    let first = normalized.lines().find(|line| !line.trim().is_empty()).unwrap_or("");
     if !first.starts_with("# ") {
         return Err(format!("reserved file must start with an H1, found: {first:.40}"));
     }
@@ -347,7 +367,8 @@ fn validate_reserved(text: &str) -> Result<(), String> {
 }
 
 fn validate_concept(text: &str) -> Result<(), String> {
-    let (frontmatter, body) = split_frontmatter(text)?;
+    let normalized = normalize_text(text);
+    let (frontmatter, body) = split_frontmatter(&normalized)?;
     let fields = top_level_fields(frontmatter);
 
     for key in ["type", "title", "description"] {
@@ -624,5 +645,17 @@ generated:
         let _ = fs::remove_dir_all(&tmp);
         assert_eq!(errs.len(), 1, "expected only escape error, got: {errs:?}");
         assert!(errs[0].contains("link escapes the repository"), "got: {:?}", errs);
+    }
+
+    #[test]
+    fn concept_and_reserved_handle_bom_and_crlf() {
+        let concept = "\u{feff}---\r\ntype: Note\r\ntitle: \"T\"\r\ndescription: \"D\"\r\ntags:\r\n  - okf\r\ngenerated:\r\n  by: test\r\n  at: \"2026-12-19T02:00:00+09:00\"\r\n---\r\n\r\n## Heading\r\n";
+        assert!(validate_concept(concept).is_ok());
+
+        let reserved = "\u{feff}# Index\r\n\r\nBody\r\n";
+        assert!(validate_reserved(reserved).is_ok());
+
+        let bad_reserved = "\u{feff}---\r\ntype: Note\r\n---\r\n# Index\r\n";
+        assert!(validate_reserved(bad_reserved).is_err());
     }
 }
