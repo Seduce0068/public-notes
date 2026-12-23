@@ -11,7 +11,7 @@ Open Knowledge Format (OKF) で整理した公開ナレッジベースです。
 - [adr/](./adr/index.md): 汎用アーキテクチャ決定記録（ADR）
 - [notes/](./notes/index.md): 技術調査・設計ノート・チェックリスト
 - [reports/](./reports/index.md): LLM / エージェント評価レポート・技術サーベイ
-- `templates/`: OKF 準拠ドキュメントテンプレート（ADR / Note / Report / Chat）
+- `templates/`: OKF 準拠ドキュメントテンプレート（ADR / Note / Report / Chat / Postmortem-to-Gate）
 - `scripts/`: OKF 検証・インデックス生成・検索・評価集計用の Rust スクリプト
 
 ## ローカル検証（OKF）
