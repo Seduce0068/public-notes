@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [Gemini Task の汎用運用パターンとガードレール設計](2026-12-24-gemini-task-operational-patterns.md) | draft | Gemini Task におけるモデル役割分離、自動実行ターンの非再帰制約、クラウド VM の Git/GitHub ガードレール、およびクォータ配慮の監視パターンを整理する。 |
 | [GemBridge (v0.11.2) ソース・セキュリティ監査と現行 Unified PC Hub との比較](2026-12-13-gembridge-security-audit.md) | draft | X 投稿で紹介された Remote MCP ゲートウェイ GemBridge の実装・サプライチェーン・セキュリティ監査結果と、現行 Unified PC Hub を維持する判断・設計参考点 3 件を記録する |
 | [GPUI への Modern Web Guidance 適用と CI・MCP テストのポータビリティ知見](2026-12-13-gpui-modern-web-and-ci-learnings.md) | draft | 2026-12-13 に得られた GPUI デスクトップ/WASM UI の性能・UX・アクセシビリティ改善、GitHub Actions 再利用ワークフローの apt_packages 入力パース、および @mozilla/firefox-mcp テストの CI ポータビリティに関する汎用知見を整理する |
 | [Google Drive HTML ネイティブプレビュー監査とエージェント自動出力設計](2026-12-12-google-drive-html-preview.md) | draft | 2026年12月10日発表のGoogle Drive HTMLプレビューおよびGoogle Sites連携の一次情報監査、実測結果、単一HTML自動プッシュ設計を整理する |
