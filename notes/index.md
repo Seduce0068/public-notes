@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [Gemini Notebook と Google ドライブ横断コードレビュー経路の比較検証](2026-12-26-gemini-notebook-vs-gdrive-cross-repo-review.md) | draft | 複数リポジトリ横断レビューにおいて、分割 Markdown を投入する Notebook 経路・Google ドライブ生階層を参照する Notebook 経路・ドライブ側の「Gemini に相談」経路を同一プロンプトで比較し、運用方針を確定する。 |
 | [Linux 464XLAT (clatd) のロケール・送信元乖離と AdGuard CLI 運用の落とし穴](2026-12-25-clatd-464xlat-locale-ufw-and-adguard-cli-gotchas.md) | draft | IPv4 有線スタールを 464XLAT (clatd + tayga) で恒久迂回する際に踏んだ UFW 非英語ロケール判定バグ、shared モードの送信元固定問題、および AdGuard CLI v1.5.3 の pid-file 欠落・root helper 異常終了の対処知見を整理する。 |
 | [ゼロ依存・決定論的 YAML スナップショットテストの設計パターンと 10 リポ展開知見](2026-12-25-deterministic-yaml-snapshot-rollout.md) | draft | Cargo 依存追加や本番ロジック改変を伴わず Rust std のみで UI・HTML・D2・CLI 出力を回帰検証する決定論的 YAML スナップショットテストの標準設計、ハードニング基準、および展開時に踏んだ落とし穴を整理する。 |
 | [マルチハーネス開発環境のワークスペース統一設計と段階移行パターン](2026-12-25-pc-harness-workspace-unification.md) | draft | 複数 AI コーディングハーネスで分裂した作業ディレクトリを ASCII 単一ルートへ無停止で統合する設計原則と実測で得た失敗知見を整理する。 |
