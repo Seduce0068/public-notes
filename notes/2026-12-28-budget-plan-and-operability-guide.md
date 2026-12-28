@@ -4,7 +4,6 @@ title: "運用性・手間削減チェックリストとプラン別スケール
 description: "マルチハーネス運用の手作業・ノイズ削減チェックリストと、Google AI Plus・ChatGPT Go のような廉価プランの特典・欠落枠の実態に基づく一般人向け構成案を整理する。"
 tags:
   - operations
-  - operability
   - cost
   - google-ai-plus
   - chatgpt-go
