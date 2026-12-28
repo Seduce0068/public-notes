@@ -23,7 +23,16 @@ jobs:
         with:
           persist-credentials: false
 
-      # Both checkers are std-only Rust, so rustc is enough without installing rust-script.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: markdownlint
+        run: >-
+          npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot
+          notes/ adr/ reports/ templates/ README.md AGENTS.md index.md
+
+      # The OKF checkers are std-only Rust, so rustc is enough without installing rust-script.
       - name: Validate OKF frontmatter
         run: >-
           rustc --edition 2021 -O scripts/okf-validate.rs -o "${RUNNER_TEMP}/okf-validate" &&
@@ -33,3 +42,11 @@ jobs:
         run: >-
           rustc --edition 2021 -O scripts/okf-index.rs -o "${RUNNER_TEMP}/okf-index" &&
           "${RUNNER_TEMP}/okf-index" --check
+
+      - name: OKF script unit tests
+        run: |
+          set -euo pipefail
+          for s in okf-validate okf-index okf-find; do
+            rustc --edition 2021 --test "scripts/${s}.rs" -o "${RUNNER_TEMP}/test-${s}"
+            "${RUNNER_TEMP}/test-${s}"
+          done

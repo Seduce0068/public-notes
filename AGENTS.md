@@ -27,11 +27,17 @@ Content files under `adr/`, `notes/`, and `reports/` follow Open Knowledge Forma
 
 ## Verification Before Opening a PR
 
-Run all checks locally before committing:
+CI (`.github/workflows/okf-check.yml`) is the source of truth for merge gates. Run the matching
+checks locally before committing:
 
 ```bash
-rust-script scripts/okf-validate.rs
-rust-script scripts/okf-index.rs --check
+npx --yes markdownlint-cli@0.49.1 -c .markdownlint.jsonc --dot \
+  notes/ adr/ reports/ templates/ README.md AGENTS.md index.md
+rustc --edition 2021 -O scripts/okf-validate.rs -o /tmp/okf-validate && /tmp/okf-validate
+rustc --edition 2021 -O scripts/okf-index.rs -o /tmp/okf-index && /tmp/okf-index --check
+for s in okf-validate okf-index okf-find; do
+  rustc --edition 2021 --test "scripts/${s}.rs" -o "/tmp/test-${s}" && "/tmp/test-${s}"
+done
 betterleaks dir . --no-banner
 ```
 

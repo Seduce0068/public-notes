@@ -28,7 +28,7 @@ status: "draft"
    selection、diagnostics、code actions を取得する標準メソッドはなく、
    Zed ではユーザーが `@` context や選択テキストとしてプロンプトへ注入します。
 3. **インスタンス統合の影響範囲**: 統合は可能ですが**設定変更は多人数ファイルに及ぶ**ため、
-   「何もせず統合」はできません。推奨は **案 A（:<port> を残し :<port> を止める）** です。
+   「何もせず統合」はできません。推奨は **案 A（`:<port>` を残し `:<port>` を止める）** です。
    案 B（ルートへ一本化）は PWA・認証フロー・通知購読に大きな影響があります。
 
 ## 調査範囲と除外範囲
@@ -135,12 +135,12 @@ status: "draft"
 ### 現状構成
 
 - 2 つの systemd user ユニットが同一 `DSH_HOME=~/.dsh` で起動:
-  `<dsh-web-unit>`（:<port> / public-url ルート）と
-  `<dsh-web-agentrouter-unit>`（:<port> / public-url :<port>）。
+  `<dsh-web-unit>`（`:<port>` / public-url ルート）と
+  `<dsh-web-agentrouter-unit>`（`:<port>` / public-url `:<port>`）。
   — `~/.config/systemd/user/<dsh-web-unit>:14`、`<dsh-web-agentrouter-unit>:14`
 - セッションは `~/.dsh/sessions/<workspace-key>/<session-id>/` の
   `session.v4.jsonl.zstd` + `session.lock` に永続化され、両者で共有。
-- :<port> 側 Caddy だけが、トークン注入 + 303 → `/gate-done` +
+- `:<port>` 側 Caddy だけが、トークン注入 + 303 → `/gate-done` +
   `Set-Cookie: SameSite=None; Secure` 書換え + PWA 静的パス例外を持つ。
   — `<caddy-config-path>:63-72,110-145`
 - ルート側は `/agent/*` を `https://<host>:<port>{uri}` へ 308 リダイレクト。
@@ -153,15 +153,15 @@ status: "draft"
 | 項目 | 変更対象 | 影響 |
 | --- | --- | --- |
 | systemd | `<dsh-web-unit>`、`<dsh-web-agentrouter-unit>` | ExecStart の port/public-url |
-| 補助ユニット | `dsh-web6.service` / `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` | socat :<port> / LAN 転送 :<port> の参照先 |
-| Caddy 内側 | `trial/caddy/Caddyfile.staging` | upstream 統一、Host:<port> 固定、PWA 例外 |
+| 補助ユニット | `dsh-web6.service` / `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` | socat `:<port>` / LAN 転送 `:<port>` の参照先 |
+| Caddy 内側 | `trial/caddy/Caddyfile.staging` | upstream 統一、`Host:<port>` 固定、PWA 例外 |
 | Caddy 外側 | `/etc/caddy/Caddyfile` の :14445 / :14443 | `{hostport}` 固定の意図 |
 | compose | `trial/compose.trial.yaml` | DSH_*_UPSTREAM と oauth callback |
 | route 断片 | `caddy/dsh-routes.caddy` 2 箇所 | `/agent/*` strip ルール |
-| push origin | `<dsh-profile>/` 配下の `<push-subscription-files>` | :<port> origin の学習状態 |
+| push origin | `<dsh-profile>/` 配下の `<push-subscription-files>` | `:<port>` origin の学習状態 |
 | ドキュメント | `passkey-gateway/docs/FINAL-SUMMARY.md` 等 3 件 | 現行構成記述が陳腐化 |
 | ランチ URL | `<launch-url-file>` | 旧 token の無効化方針 |
-| ブラウザ | 各端末の Preferences に :<port>/:<port> 痕跡 | 実機の bookmark/PWA 確認が必要 |
+| ブラウザ | 各端末の Preferences に `:<port>`/`:<port>` 痕跡 | 実機の bookmark/PWA 確認が必要 |
 
 - セッション JSONL とホスト側 plugin state は共有なので移行不要。
 - ブラウザ localStorage と Web Push 購読は **Origin キー**。バックエンド統合だけなら
@@ -174,8 +174,8 @@ status: "draft"
 
 | 案 | 内容 | 評価 |
 | --- | --- | --- |
-| A: :<port> を残す | :<port> を停止し両 authority を :<port> へ proxy | **推奨**。trust fence は `--trusted-host` 繰返しで両 authority 許可可。Caddy upstream、--public-url、launch token の更新は必要 |
-| B: :<port> を残す | /agent 接頭辞を廃しルートへ集約 | **非推奨**。PWA cold launch、token 注入 + 303、SameSite 書換え、push origin が壊れる |
+| A: `:<port>` を残す | `:<port>` を停止し両 authority を `:<port>` へ proxy | **推奨**。trust fence は `--trusted-host` 繰返しで両 authority 許可可。Caddy upstream、--public-url、launch token の更新は必要 |
+| B: `:<port>` を残す | /agent 接頭辞を廃しルートへ集約 | **非推奨**。PWA cold launch、token 注入 + 303、SameSite 書換え、push origin が壊れる |
 | C: 両方残す | gzip 等を調整 | **意味なし**。gzip は既定 gzip level 1 済みで RSS は減らない。 |
 
 - 1 プロセスが複数 authority を信任できる根拠:
@@ -191,7 +191,7 @@ status: "draft"
   `/dsh-mobile-maxxing.webmanifest` が従来どおり 302 / 200 を返すこと。
 - ルート `/` が 302 で sign_in へ行き、認証後に API が 403 にならないこと。
 - `/gate-done` の 303 と `SameSite=None; Secure` 書換えが残ること。
-- 旧 :<port> へ直接アクセスしてもリスナーが無いこと（意図した停止の確認）。
+- 旧 `:<port>` へ直接アクセスしてもリスナーが無いこと（意図した停止の確認）。
 - 既存セッションIDがそのまま再開できること（DSH_HOME 共有の確認）。
 
 ## 未確認事項
