@@ -41,7 +41,7 @@ status: "draft"
 ## 調査範囲と方法
 
 - 対象: 実行中の DSH `0.2.2-rc.5`（npm インストール版）、プロファイル `web`、
-  GUI は `https://<host>.<tailnet>:8445/`。
+  GUI は `https://<host>.<tailnet>:<port>/`。
 - 情報源: ローカルのインストール済みパッケージとプロファイル、`dsh --profile web --dump-config`、
   `plugin_manager` の読み取り、公式 GitHub リポジトリ、npm レジストリ、公式ドキュメント。
 - 並列調査: R1 棚卸し 2体、R2 一次調査 6体、R4 敵対的検証 2体、R5 補足 1体。
@@ -60,7 +60,7 @@ status: "draft"
 | HMR ランタイム行 | `include:hmr` / `@deepseek-ai/dsh-hmr` / `enabled: true` / `fiberPhase: active` | `plugin_manager list_plugins` |
 | HMR 設定 | `disabled: !!js '!ctx.get(''profileContext'')'`、`config.root: []` | `dsh --profile web --dump-config` |
 | Web 側 HMR | `client-hmr` / `@deepseek-ai/dsh-client-hmr` が常時マウント | 同じく `--dump-config` |
-| dev:web watcher | 稼働していない（8445 のリスナーのみ存在） | `pgrep -af 'dev:web\|vite\|tsdown'`、`ss -ltnp` |
+| dev:web watcher | 稼働していない（web リスナーのみ存在） | `pgrep -af 'dev:web\|vite\|tsdown'`、`ss -ltnp` |
 | バンドル総数 | 38 件。hot-reload 用の追加バンドルはなし | `plugin_manager list_bundles` |
 
 `root: []` はソース監視を意味しない。公式 README は空リストを「明示登録済みの設定監視だけを残す」
