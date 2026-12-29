@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "DSH 引き継ぎ: Chrome DevTools CLI 導入・安全検証とクロスハーネス PR マージ"
-description: "エージェント向け Chrome DevTools CLI の調査結果、<private-repo-agents> 追加スキルの安全規約、policy-guard ルール案、およびローカル dsh での導入・検証・PR マージ手順をまとめる"
+description: "エージェント向け Chrome DevTools CLI の調査結果、`<private-repo-agents>` 追加スキルの安全規約、policy-guard ルール案、およびローカル dsh での導入・検証・PR マージ手順をまとめる"
 tags:
   - chrome-devtools
   - cli

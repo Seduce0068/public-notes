@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）"
-description: "NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・<private-repo-agents>・マルチモデル運用への適用設計と段階的導入手順を整理する"
+description: "NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・`<private-repo-agents>`・マルチモデル運用への適用設計と段階的導入手順を整理する"
 tags:
   - dsh
   - harness

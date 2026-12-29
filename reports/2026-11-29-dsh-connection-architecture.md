@@ -45,7 +45,7 @@ status: "draft"
 | --- | --- |
 | DSH プロセス | `:<port>`（public-url `:<port>`）と `:<port>`（public-url ルート）の 2 つ |
 | リスナー | `127.0.0.1:<port>` / `127.0.0.1:<port>` のみ（直接の外部到達は不可） |
-| 外部公開 | `tailscale serve status`: `:<port> (tailnet only)` → 127.0.0.1:<port> |
+| 外部公開 | `tailscale serve status`: `:<port> (tailnet only)` → `127.0.0.1:<port>` |
 | 認証 | Caddy `forward_auth` → oauth2-proxy（`127.0.0.1:<oauth2-proxy-ports>`）→ OIDC `:<port>` |
 | 経路分離 | `:<port>` の `/agent/*` → `:<port>`、それ以外 → `:<port>` |
 | 現セッション | `DSH_WEB_URL=https://...:<port>/`、`DSH_PROFILE_DIR=.../profiles/web` |

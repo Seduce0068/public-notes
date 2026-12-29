@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "Warp Open Factory Spec (OFS) 精査と現行ハーネス構成との差分分析"
-description: "Warp が MIT ライセンスで公開した Open Factory Spec (OFS) v0.1 の仕様・スキーマ・全 21 サンプル・第三者実装有無を精査し、<private-repo-agents>・dsh-config・policy-guard への取り込み優先度を整理する"
+description: "Warp が MIT ライセンスで公開した Open Factory Spec (OFS) v0.1 の仕様・スキーマ・全 21 サンプル・第三者実装有無を精査し、`<private-repo-agents>`・dsh-config・policy-guard への取り込み優先度を整理する"
 tags:
   - warp
   - open-factory-spec
