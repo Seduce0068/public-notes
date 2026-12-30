@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）"
-description: "NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・Seduce0068/agents・マルチモデル運用への適用設計と段階的導入手順を整理する"
+description: "NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・`<private-repo-agents>`・マルチモデル運用への適用設計と段階的導入手順を整理する"
 tags:
   - dsh
   - harness
@@ -23,7 +23,7 @@ Claude 枠等）が依然として強く、ハイエンド層の精度維持と�
 対策が不可欠である。
 
 本ノートでは、NVIDIA 研究チームによる 2 件のコンテキスト管理研究を踏まえ、現行ハーネス
-（`dsh` + `Seduce0068/agents` + `dsh-config` + `antigravity` / Neon 分業）への具体的な
+（`dsh` + `<private-repo-agents>` + `dsh-config` + `antigravity` / Neon 分業）への具体的な
 適用設計と、ローカル `dsh` で進める段階的導入タスクを整理する。
 
 ## 根拠とした一次資料（事実）
@@ -101,7 +101,7 @@ NOOA の非破壊退避と EoCC の選択的読み込みを組み合わせ、ハ
 
 ### Phase 2: EoCC 引き継ぎ書テンプレートの共通化
 
-- **対象**: `Seduce0068/agents`（共通スキルまたは `AGENTS.md`）
+- **対象**: `<private-repo-agents>`（共通スキルまたは `AGENTS.md`）
 - **作業内容**:
   1. EoCC 3 項目フォーマットの引き継ぎ書テンプレートを定義し、安価ワーカーの区切り時と
      `antigravity` / Neon へのエスカレーション時の標準手順にする。

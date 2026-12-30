@@ -60,7 +60,7 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
 
 | 層 | 配置場所・形式 | 自律出し入れ・検品方針 |
 | --- | --- | --- |
-| **1. Active（Thin Core）** | `Seduce0068/agents/skills/` ＋ ローカル動的リンク枠（`.gitignore`） | 日常の `dsh` / `agy` が読む実行層 |
+| **1. Active（Thin Core）** | `<private-repo-agents>/skills/` ＋ ローカル動的リンク枠（`.gitignore`） | 日常の `dsh` / `agy` が読む実行層 |
 | **2. Warm Archive** | スキャン外の休眠アーカイブ | **人間レビュー不要**: Neon が直近タスクに応じて Active ⇄ Warm を全自動で出し入れ（可逆・事後ログのみ） |
 | **3. Cold Catalog** | 隔離大量配置（探索・Git・バックアップ完全除外）または軽量メタデータ索引 | **純プロンプト系**は Neon が増分価値・ライセンス・通信なしを自動検品して自律昇格。**実行・通信系**のみ 3 行要約で 1 クリック承認＋`policy-guard` で実害遮断 |
 
@@ -98,7 +98,7 @@ PR #5（`2026-12-09-harness-review-and-free-starter.md`）で定義した完全 
 
 ## 次のアクション（Tier 1 実装対象）
 
-- [x] `Seduce0068/agents`: `harness/agy/GEMINI.md` へ CLI バッチルール（3 行）と
+- [x] `<private-repo-agents>`: `harness/agy/GEMINI.md` へ CLI バッチルール（3 行）と
   `references/` へ最小運用メモ（3 層アーカイブ・`GODEBUG=http2client=0`・定期タスク衛生等）を追記（PR #5）
 - [x] `Seduce0068/policy-guard`: 形式検証同期の 4 状態・`#print axioms` 維持・4 フェーズ越境禁止を
   `README.md` へ追記（PR #2）

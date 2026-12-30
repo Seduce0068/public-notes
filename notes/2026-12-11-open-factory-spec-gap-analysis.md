@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "Warp Open Factory Spec (OFS) 精査と現行ハーネス構成との差分分析"
-description: "Warp が MIT ライセンスで公開した Open Factory Spec (OFS) v0.1 の仕様・スキーマ・全 21 サンプル・第三者実装有無を精査し、Seduce0068/agents・dsh-config・policy-guard への取り込み優先度を整理する"
+description: "Warp が MIT ライセンスで公開した Open Factory Spec (OFS) v0.1 の仕様・スキーマ・全 21 サンプル・第三者実装有無を精査し、`<private-repo-agents>`・dsh-config・policy-guard への取り込み優先度を整理する"
 tags:
   - warp
   - open-factory-spec
@@ -19,7 +19,7 @@ status: "draft"
 
 Warp（`@warpdotdev`）が 2026-12-10（日本時間 2026-12-11 03:10）に、ソフトウェアファクトリをコードで宣言的に定義する
 オープン仕様 **Open Factory Spec（OFS）** を MIT ライセンスで公開した。本ノートでは一次資料（X 記事・公式ページ・
-`SPEC.md` v0.1・JSON Schema 2020-12・`warp-factory-examples` 全 21 サンプル）と現行リポジトリ（`Seduce0068/agents`・
+`SPEC.md` v0.1・JSON Schema 2020-12・`warp-factory-examples` 全 21 サンプル）と現行リポジトリ（`<private-repo-agents>`・
 `Seduce0068/dsh-config`・`Seduce0068/policy-guard`）を突き合わせ、取り込むべき設計要素とローカル `dsh` 向けの
 次のアクションを整理する。
 
@@ -28,9 +28,9 @@ Warp（`@warpdotdev`）が 2026-12-10（日本時間 2026-12-11 03:10）に、�
 OFS を丸ごと採用する必要はなく、以下の 3 領域だけを選択的に取り込むのが最も費用対効果が高い。
 
 1. **P1（最優先）**: `benchmarks/`（40 桁コミット SHA 固定＋モデル／ハーネス比較マトリクス）と
-   `scorers/`（ルーブリック付き LLM-as-a-judge）を `Seduce0068/agents` の評価層へ新設する。
+   `scorers/`（ルーブリック付き LLM-as-a-judge）を `<private-repo-agents>` の評価層へ新設する。
 2. **P2（次点）**: JSON Schema 2020-12（`additionalProperties: false`＋`^x-` 拡張名前空間）と
-   クロスファイル不変条件を `Seduce0068/agents/bin/check.rs` へ反映する。
+   クロスファイル不変条件を `<private-repo-agents>/bin/check.rs` へ反映する。
 3. **P3（補完）**: `gates`（必須 `outputs` を持つ Fail-Closed 人間承認契約）と `networkPolicy`
    （`{}` で全 egress 拒否）の語彙を `dsh-config/docs/approval-matrix.md` および `policy-guard` へ接続する。
 
@@ -103,7 +103,7 @@ OFS を丸ごと採用する必要はなく、以下の 3 領域だけを選択�
 
 | 領域 | OFS（`open-factory-spec`） | 現行構成（`agents` / `dsh-config` / `policy-guard`） | 差分・ギャップ |
 | --- | --- | --- | --- |
-| 共通指示・スキル | `skills/`（共通）＋ `workers/<name>/skills/`（個別優先） | `Seduce0068/agents` に `AGENTS.md`・`skills/<name>/SKILL.md`・`skills-archive/` | 3 層アーカイブ運用は現行側が先進的。ワーカー限定スキルの上書き規則は未定義 |
+| 共通指示・スキル | `skills/`（共通）＋ `workers/<name>/skills/`（個別優先） | `<private-repo-agents>` に `AGENTS.md`・`skills/<name>/SKILL.md`・`skills-archive/` | 3 層アーカイブ運用は現行側が先進的。ワーカー限定スキルの上書き規則は未定義 |
 | サブエージェント定義 | `workers/<name>/worker.md`（パス由来 ID、`workerRole`、`spawnableBy`、`harness` XOR `model`） | `agents/<name>.md`（`name` / `description` / `access`）＋ `harness/<name>/`＋ `bin/agents-sync.rs` | `spawnableBy`（呼び出し許可グラフ）や `reasoningLevel` 継承／クリア規約が未整備 |
 | スキーマ検証・CI | JSON Schema 2020-12（`schemas/`）＋ `^x-` 拡張＋ `SPEC.md` 不変条件 | `bin/check.rs`（ドリフト検査）＋ `.markdownlint.jsonc`＋ `docs.yml` | フロントマターの機械的 JSON Schema 検証と `x-*` 拡張境界が未整備 |
 | クロスハーネス分離 | `examples/multi-harness/` で実装とレビュー分離・自己承認禁止・サイレント代替禁止を宣言 | `.github/workflows/pr-harness-guard.yml`（`Author-Harness:` 検査）＋運用ルール | PR 作成側チェックは現行が CI 強制済み。認証欠損時のサイレント代替禁止宣言は OFS が明快 |
@@ -112,14 +112,14 @@ OFS を丸ごと採用する必要はなく、以下の 3 領域だけを選択�
 
 ## 取り込み設計とローカル `dsh` 引き継ぎタスク
 
-### P1: `Seduce0068/agents` への評価・ベンチマーク層追加
+### P1: `<private-repo-agents>` への評価・ベンチマーク層追加
 
 - 既存の行動回帰テスト（`notes/2026-12-05-harness-behavioral-evals.md`）を土台に、OFS 準拠の最小サブセットとして
   `benchmarks/`（40 桁 SHA 固定＋ `configurations` 比較マトリクス）と `scorers/`（`labels`・`passingScore`・ルーブリック）
   のテンプレートを追加する。
 - `agents/arch-reviewer.md` 等のレビュー観点を `scorers/` の分類基準へ接続し、モデル・ハーネス変更時の劣化を定量比較できるようにする。
 
-### P2: `Seduce0068/agents/bin/check.rs` のスキーマ・不変条件強化
+### P2: `<private-repo-agents>/bin/check.rs` のスキーマ・不変条件強化
 
 - `agents/*.md` フロントマター用の JSON Schema を追加し、`additionalProperties: false` と `x-dsh` / `x-opencode` / `x-agy`
   拡張名前空間を分離する。

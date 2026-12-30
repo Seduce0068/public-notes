@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "DSH 引き継ぎ: Chrome DevTools CLI 導入・安全検証とクロスハーネス PR マージ"
-description: "エージェント向け Chrome DevTools CLI の調査結果、Seduce0068/agents 追加スキルの安全規約、policy-guard ルール案、およびローカル dsh での導入・検証・PR マージ手順をまとめる"
+description: "エージェント向け Chrome DevTools CLI の調査結果、`<private-repo-agents>` 追加スキルの安全規約、policy-guard ルール案、およびローカル dsh での導入・検証・PR マージ手順をまとめる"
 tags:
   - chrome-devtools
   - cli
@@ -18,7 +18,7 @@ status: "draft"
 ## 概要
 
 Chrome 公式の「エージェント向け Chrome DevTools（`chrome-devtools-mcp` / `chrome-devtools` CLI）」を
-現行ハーネス（Kubuntu / `dsh` / OpenCode / `Seduce0068/agents`）へ安全に組み込むための調査結果と、
+現行ハーネス（Kubuntu / `dsh` / OpenCode / `<private-repo-agents>`）へ安全に組み込むための調査結果と、
 ローカル `dsh` での実機導入・検証・PR レビュー／マージ手順を整理する。
 
 ## 採用判断（MCP 常時接続ではなく CLI + 薄いラッパースキル）
@@ -65,7 +65,7 @@ Chrome 公式の「エージェント向け Chrome DevTools（`chrome-devtools-m
 
 Gemini 側で作成した以下 2 本の PR をローカル `dsh`（別ハーネス）で内容確認・CI 通過確認のうえ、承認・マージする。
 
-- `Seduce0068/agents`: `skills/chrome-devtools-cli/SKILL.md` 追加 PR
+- `<private-repo-agents>`: `skills/chrome-devtools-cli/SKILL.md` 追加 PR
 - `Seduce0068/public-notes`: 本ノート追加 PR
 
 ### 2. ローカル導入と `--workspace` 遮断の実機検証（PC）
@@ -99,7 +99,7 @@ pgrep -af "puppeteer_dev_chrome_profile" || true
 
 ### 3. 完了条件
 
-- `Seduce0068/agents` の PR マージ後、`~/.agents` を `git pull --ff-only` で同期し、`chrome-devtools-cli` スキルが認識されること。
+- `<private-repo-agents>` の PR マージ後、`~/.agents` を `git pull --ff-only` で同期し、`chrome-devtools-cli` スキルが認識されること。
 - `/tmp/chrome-devtools-out/ok.png` が生成され、範囲外パス `/tmp/chrome-devtools-outside-test.png` が拒否されること。
 - `chrome-devtools stop` 後に一時プロファイルの Chrome プロセスが残留しないこと。
 - 必要に応じて `Seduce0068/policy-guard` へ禁止フラグ判定 Issue を起票すること。

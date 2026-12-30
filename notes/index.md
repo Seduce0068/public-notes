@@ -23,10 +23,10 @@
 | [GPUI への Modern Web Guidance 適用と CI・MCP テストのポータビリティ知見](2026-12-13-gpui-modern-web-and-ci-learnings.md) | draft | 2026-12-13 に得られた GPUI デスクトップ/WASM UI の性能・UX・アクセシビリティ改善、GitHub Actions 再利用ワークフローの apt_packages 入力パース、および @mozilla/firefox-mcp テストの CI ポータビリティに関する汎用知見を整理する |
 | [Google Drive HTML ネイティブプレビュー監査とエージェント自動出力設計](2026-12-12-google-drive-html-preview.md) | draft | 2026年12月10日発表のGoogle Drive HTMLプレビューおよびGoogle Sites連携の一次情報監査、実測結果、単一HTML自動プッシュ設計を整理する |
 | [軽量・無料枠 LLM 6 モデル比較と親エージェント評価手順](2026-12-12-low-cost-llm-comparison.md) | draft | Muse Ember 1.1・DeepSeek-V4.1-Flash・Hy4 flash・SubQ Savant 1.4 Free・Beam Contributor・Iceman Contributor Free の仕様・ベンチマーク特化懸念・反証・親適性・実測手順を整理する |
-| [DSH 引き継ぎ: Chrome DevTools CLI 導入・安全検証とクロスハーネス PR マージ](2026-12-11-chrome-devtools-cli-setup.md) | draft | エージェント向け Chrome DevTools CLI の調査結果、Seduce0068/agents 追加スキルの安全規約、policy-guard ルール案、およびローカル dsh での導入・検証・PR マージ手順をまとめる |
+| [DSH 引き継ぎ: Chrome DevTools CLI 導入・安全検証とクロスハーネス PR マージ](2026-12-11-chrome-devtools-cli-setup.md) | draft | エージェント向け Chrome DevTools CLI の調査結果、`<private-repo-agents>` 追加スキルの安全規約、policy-guard ルール案、およびローカル dsh での導入・検証・PR マージ手順をまとめる |
 | [Git セキュリティ再発防止案の批判的レビューと P0 実装・DSH 引き継ぎ](2026-12-11-git-hygiene-p0-review.md) | draft | 69 リポジトリ横断監査後の再発防止案を批判的に検証し、P0 対策（hooks・CI・週次監査・台帳生成）の PR 構成と検証手順・残存リスク運用を整理する |
-| [Warp Open Factory Spec (OFS) 精査と現行ハーネス構成との差分分析](2026-12-11-open-factory-spec-gap-analysis.md) | draft | Warp が MIT ライセンスで公開した Open Factory Spec (OFS) v0.1 の仕様・スキーマ・全 21 サンプル・第三者実装有無を精査し、Seduce0068/agents・dsh-config・policy-guard への取り込み優先度を整理する |
-| [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) | draft | NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・Seduce0068/agents・マルチモデル運用への適用設計と段階的導入手順を整理する |
+| [Warp Open Factory Spec (OFS) 精査と現行ハーネス構成との差分分析](2026-12-11-open-factory-spec-gap-analysis.md) | draft | Warp が MIT ライセンスで公開した Open Factory Spec (OFS) v0.1 の仕様・スキーマ・全 21 サンプル・第三者実装有無を精査し、`<private-repo-agents>`・dsh-config・policy-guard への取り込み優先度を整理する |
+| [コンテキスト圧縮・外部退避の現行ハーネス適用設計（NVIDIA 2論文ベース）](2026-12-10-context-compaction-harness-design.md) | draft | NVIDIAのEoCC/選択的読み込み論文とNOOA自律コンテキスト管理研究を踏まえ、dsh・`<private-repo-agents>`・マルチモデル運用への適用設計と段階的導入手順を整理する |
 | [NotebookLM 2026年完全版ガイドの技術調査・設計レビュー向け整理と DSH 引き継ぎ](2026-12-10-notebooklm-2026-guide.md) | draft | えーたん氏（@ai_jitan）のNotebookLM全機能X記事から技術調査・設計レビュー向けカスタム設定とプロンプトを抽出し、muse-hub登録の引き継ぎをまとめる |
 | [全 36 リポジトリ横断レビュー・ハーネス 4 軸評価・0 円スターター設計と DSH 引き継ぎ](2026-12-09-harness-review-and-free-starter.md) | draft | 全 36 リポジトリ横断レビューの主要課題、ハーネス 4 軸評価、完全 0 円構築 2 案、およびローカル dsh で実行すべき残タスク一覧を整理する |
 | [Thin Core・共通決定論ガード・2軸オーバーレイによる属性別ハーネス設計](2026-12-09-thin-core-harness-overlay.md) | draft | 既存15本のドメイン別ハーネス体系と0円スターター2案を接続し、決定論ガードの共通思想・配置分離・3層アーカイブ・X一次監査知見を整理する |

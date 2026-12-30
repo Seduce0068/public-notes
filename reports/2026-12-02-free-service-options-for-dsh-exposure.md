@@ -78,7 +78,7 @@ Universal SSL の ECDSA 限定などで、いずれも「無料だが無条件�
    更新・名義変更などの申請では却下される。
 4. nic.ua で NS を Cloudflare の 2 ホストへ変更（反映 4〜72 時間）。
 5. Cloudflare にゾーン追加。Pending のまま **28 日で自動削除**されるので、NS 反映を確認する。
-6. `cloudflared tunnel create` → `route dns` → ingress を 127.0.0.1:14443 / 14445 へ。
+6. `cloudflared tunnel create` → `route dns` → ingress を 127.0.0.1:`<port>` / `<port>` へ。
 
 #### ホスト名の設計
 
@@ -111,25 +111,25 @@ Universal SSL の ECDSA 限定などで、いずれも「無料だが無条件�
 #### 手順の要点
 
 1. 管理コンソールの Access controls に `nodeAttrs` の `funnel` を追加（CLI でも自動追加可）。
-2. `tailscale funnel --bg --https=443 http://127.0.0.1:18890` のようにポートを公開する。
+2. `tailscale funnel --bg --https=443 http://127.0.0.1:<port>` のようにポートを公開する。
 3. 既存の HTTPS 証明書（`CertDomains` に自 FQDN が入っている）をそのまま使う。
 
 #### ポートの再編が必須
 
-Funnel は 443 / 8443 / 10000 の 3 つしか使えない。現状は 443・8443・8445・8446 の 4 面あり、
+Funnel は 443 / 8443 / 10000 の 3 つしか使えない。現状は 443・`<port>`・`<port>`・`<port>` の 4 面あり、
 すべてを Funnel にはできない。最小変更は次のとおり。
 
 | 用途 | 現在 | Funnel 後 |
 | --- | --- | --- |
 | web ゲート | 443 | 443（維持） |
-| Pocket ID | 8443 | 8443（維持。APP_URL も不変） |
-| agentrouter | 8445 | **10000** |
-| opencode | 8446 | 443 のパスに統合するか廃止 |
+| Pocket ID | `<port>` | `<port>`（維持。APP_URL も不変） |
+| agentrouter | `<port>` | **10000** |
+| opencode | `<port>` | 443 のパスに統合するか廃止 |
 
 #### パスキーへの影響
 
 - ホスト名は変わらないため、**RP ID は不変でパスキー再登録は不要**。
-- 8445 → 10000 の変更で変わるのは origin（ポート）だけ。DSH の `--trusted-host` /
+- `<port>` → 10000 の変更で変わるのは origin（ポート）だけ。DSH の `--trusted-host` /
   `--public-url` と、Caddy の Host 検査・oauth2-proxy の whitelist を更新する。
 - 同じポートを Serve（tailnet 限定）と Funnel（公開）で同時に使えない。
   Funnel 化したポートは tailnet からも公開 URL として見える。

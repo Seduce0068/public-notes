@@ -16,7 +16,7 @@ status: "draft"
 ## 結論（3 つの問いへの回答）
 
 1. **接続方式**: はい。PC 上で `dsh web` が動き、ブラウザから接続する形です。
-   DSH 本体は loopback（`127.0.0.1:<port>` / `3081`）だけで待ち、外部公開は
+   DSH 本体は loopback（`127.0.0.1:<port>` / `127.0.0.1:<port>`）だけで待ち、外部公開は
    Tailscale Serve + Caddy + oauth2-proxy（OIDC / passkey）が担当します。
 2. **TUI が軽いか**: 現時点では**比較できません**。実行版 0.2.3-alpha.2 には
    同梱の `tui` プロファイル・テンプレート・TUI アプリ bundle が存在せず、
@@ -45,7 +45,7 @@ status: "draft"
 | --- | --- |
 | DSH プロセス | `:<port>`（public-url `:<port>`）と `:<port>`（public-url ルート）の 2 つ |
 | リスナー | `127.0.0.1:<port>` / `127.0.0.1:<port>` のみ（直接の外部到達は不可） |
-| 外部公開 | `tailscale serve status`: `:<port> (tailnet only)` → 127.0.0.1:14445 |
+| 外部公開 | `tailscale serve status`: `:<port> (tailnet only)` → `127.0.0.1:<port>` |
 | 認証 | Caddy `forward_auth` → oauth2-proxy（`127.0.0.1:<oauth2-proxy-ports>`）→ OIDC `:<port>` |
 | 経路分離 | `:<port>` の `/agent/*` → `:<port>`、それ以外 → `:<port>` |
 | 現セッション | `DSH_WEB_URL=https://...:<port>/`、`DSH_PROFILE_DIR=.../profiles/web` |

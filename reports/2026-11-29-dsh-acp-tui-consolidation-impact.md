@@ -155,7 +155,7 @@ status: "draft"
 | systemd | `<dsh-web-unit>`、`<dsh-web-agentrouter-unit>` | ExecStart の port/public-url |
 | 補助ユニット | `dsh-web6.service` / `dsh-web-lan.service` / `dsh-web-agentrouter-lan.service` | socat `:<port>` / LAN 転送 `:<port>` の参照先 |
 | Caddy 内側 | `trial/caddy/Caddyfile.staging` | upstream 統一、`Host:<port>` 固定、PWA 例外 |
-| Caddy 外側 | `/etc/caddy/Caddyfile` の :14445 / :14443 | `{hostport}` 固定の意図 |
+| Caddy 外側 | `/etc/caddy/Caddyfile` の `:<port>` / `:<port>` | `{hostport}` 固定の意図 |
 | compose | `trial/compose.trial.yaml` | DSH_*_UPSTREAM と oauth callback |
 | route 断片 | `caddy/dsh-routes.caddy` 2 箇所 | `/agent/*` strip ルール |
 | push origin | `<dsh-profile>/` 配下の `<push-subscription-files>` | `:<port>` origin の学習状態 |

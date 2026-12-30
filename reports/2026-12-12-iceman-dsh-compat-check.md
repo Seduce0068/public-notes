@@ -32,7 +32,7 @@ status: "draft"
   `@earendil-works/pi-ai`（`openai-completions.js`、`openai-completions-reasoning.js`、`openai-responses-shared.js`）。
 - 実測: `/tmp/<eval-dir>/responses-overlay.yml`（一時オーバーレイのみ）で
   `dsh --profile headless` を実行。`dsh-config` 本体と既存評価レポート・JSONL は変更していない。
-- 送信ペイロードの捕捉: baseURL だけをローカル中継プロキシ（`127.0.0.1:8899` -> `https://opencode.ai`）へ向け、
+- 送信ペイロードの捕捉: baseURL だけをローカル中継プロキシ（`127.0.0.1:<port>` -> `https://opencode.ai`）へ向け、
   リクエスト本文を記録（`Authorization` 等の認証ヘッダは伏せた）。API キー・トークンは出力していない。
 
 ## 事実 1: 既存ログに残っていた reasoning の実体

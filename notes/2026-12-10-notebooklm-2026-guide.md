@@ -113,6 +113,6 @@ status: "draft"
 ## ローカル `dsh` 引き継ぎタスク
 
 1. 本 PR をレビューし、問題なければ承認・マージする（Gemini 作成 PR のため別ハーネスで実施）。
-2. `Seduce0068/muse-hub` の `x-knowledge/records.jsonl` を確認し、
+2. `<private-repo-muse-hub>` の `x-knowledge/records.jsonl` を確認し、
    `https://x.com/ai_jitan/status/2029032869738496135` が未登録であれば既存スキーマに合わせて
    1 件追記する（重複時はスキップ）。
