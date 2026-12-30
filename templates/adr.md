@@ -13,7 +13,7 @@ status: "draft"
 
 ## 状態
 
-{{draft | review | approved | deprecated}}
+{{draft | review | proposed | approved | deprecated}}
 
 ## 文脈
 

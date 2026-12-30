@@ -35,8 +35,16 @@ const DIR_TYPES: [(&str, &str); 4] = [
 ];
 /// Reserved files at the repository root that still need a shape check.
 const ROOT_FILES: [&str; 5] = ["README.md", "AGENTS.md", "todo.md", "index.md", "log.md"];
-const TYPES: [&str; 7] = ["Note", "Chat", "Reference", "ADR", "Report", "Playbook", "Todo"];
-const STATUSES: [&str; 4] = ["draft", "review", "approved", "deprecated"];
+const TYPES: [&str; 7] = [
+    "Note",
+    "Chat",
+    "Reference",
+    "ADR",
+    "Report",
+    "Playbook",
+    "Todo",
+];
+const STATUSES: [&str; 5] = ["draft", "review", "proposed", "approved", "deprecated"];
 
 #[derive(Debug)]
 struct Failure {
@@ -93,12 +101,15 @@ fn run() -> Result<usize, String> {
                 .file_name()
                 .and_then(|name| name.to_str())
                 .unwrap_or_default();
-            let text = fs::read_to_string(&file)
-                .map_err(|e| format!("read {}: {e}", file.display()))?;
+            let text =
+                fs::read_to_string(&file).map_err(|e| format!("read {}: {e}", file.display()))?;
             if name == "index.md" || name == "log.md" {
                 checked += 1;
                 if let Err(message) = validate_reserved(&text) {
-                    failures.push(Failure { file: display(&file), message });
+                    failures.push(Failure {
+                        file: display(&file),
+                        message,
+                    });
                 }
                 if let Some(found) = find_local_path(&text) {
                     failures.push(Failure {
@@ -112,11 +123,17 @@ fn run() -> Result<usize, String> {
             }
             checked += 1;
             if let Err(message) = validate_concept(&text) {
-                failures.push(Failure { file: display(&file), message: message.clone() });
+                failures.push(Failure {
+                    file: display(&file),
+                    message: message.clone(),
+                });
                 continue;
             }
             for message in validate_file_rules(&root, &file, name, &text) {
-                failures.push(Failure { file: display(&file), message });
+                failures.push(Failure {
+                    file: display(&file),
+                    message,
+                });
             }
         }
     }
@@ -128,18 +145,30 @@ fn run() -> Result<usize, String> {
             continue;
         }
         checked += 1;
-        let text = fs::read_to_string(&file)
-            .map_err(|e| format!("read {}: {e}", file.display()))?;
+        let text =
+            fs::read_to_string(&file).map_err(|e| format!("read {}: {e}", file.display()))?;
         // README/AGENTS/todo carry Playbook/Todo frontmatter; index/log must not.
         let messages = if name == "index.md" || name == "log.md" {
-            validate_reserved(&text).err().into_iter().collect::<Vec<_>>()
+            validate_reserved(&text)
+                .err()
+                .into_iter()
+                .collect::<Vec<_>>()
         } else if normalize_text(&text).starts_with("---\n") {
-            validate_concept(&text).err().into_iter().collect::<Vec<_>>()
+            validate_concept(&text)
+                .err()
+                .into_iter()
+                .collect::<Vec<_>>()
         } else {
-            validate_reserved(&text).err().into_iter().collect::<Vec<_>>()
+            validate_reserved(&text)
+                .err()
+                .into_iter()
+                .collect::<Vec<_>>()
         };
         for message in messages {
-            failures.push(Failure { file: display(&file), message });
+            failures.push(Failure {
+                file: display(&file),
+                message,
+            });
         }
         if let Some(found) = find_local_path(&text) {
             failures.push(Failure {
@@ -150,7 +179,10 @@ fn run() -> Result<usize, String> {
             });
         }
         for message in validate_markdown_links(&root, &file, &text) {
-            failures.push(Failure { file: display(&file), message });
+            failures.push(Failure {
+                file: display(&file),
+                message,
+            });
         }
     }
 
@@ -160,7 +192,10 @@ fn run() -> Result<usize, String> {
     if failures.is_empty() {
         println!("okf-validate: {checked} files OK");
     } else {
-        eprintln!("okf-validate: {} error(s) in {checked} files", failures.len());
+        eprintln!(
+            "okf-validate: {} error(s) in {checked} files",
+            failures.len()
+        );
     }
     Ok(failures.len())
 }
@@ -277,10 +312,7 @@ fn is_valid_adr_stem(stem: &str) -> bool {
     let prefix = parts.next().unwrap_or("");
     let num = parts.next().unwrap_or("");
     let slug = parts.next().unwrap_or("");
-    prefix == "ADR"
-        && !num.is_empty()
-        && num.bytes().all(|b| b.is_ascii_digit())
-        && is_kebab(slug)
+    prefix == "ADR" && !num.is_empty() && num.bytes().all(|b| b.is_ascii_digit()) && is_kebab(slug)
 }
 
 fn has_date_prefix(stem: &str) -> bool {
@@ -289,10 +321,13 @@ fn has_date_prefix(stem: &str) -> bool {
         return false;
     }
     let date = &stem[..10];
-    let digits = date
-        .bytes()
-        .enumerate()
-        .all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
+    let digits = date.bytes().enumerate().all(|(i, b)| {
+        if i == 4 || i == 7 {
+            b == b'-'
+        } else {
+            b.is_ascii_digit()
+        }
+    });
     digits && stem.as_bytes().get(10) == Some(&b'-')
 }
 
@@ -304,7 +339,10 @@ fn find_local_path(text: &str) -> Option<String> {
             while let Some(pos) = line[from..].find(marker) {
                 let start = from + pos;
                 let rest = &line[start + marker.len()..];
-                let user: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').collect();
+                let user: String = rest
+                    .chars()
+                    .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+                    .collect();
                 let allowed = ["USER", "user", "example", "<user>"];
                 if !user.is_empty() && !allowed.contains(&user.as_str()) && !user.starts_with('<') {
                     return Some(format!("{marker}{user}"));
@@ -359,9 +397,14 @@ fn validate_reserved(text: &str) -> Result<(), String> {
     if normalized.starts_with("---\n") {
         return Err("reserved file must not have frontmatter".into());
     }
-    let first = normalized.lines().find(|line| !line.trim().is_empty()).unwrap_or("");
+    let first = normalized
+        .lines()
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or("");
     if !first.starts_with("# ") {
-        return Err(format!("reserved file must start with an H1, found: {first:.40}"));
+        return Err(format!(
+            "reserved file must start with an H1, found: {first:.40}"
+        ));
     }
     Ok(())
 }
@@ -388,7 +431,10 @@ fn validate_concept(text: &str) -> Result<(), String> {
 
     let tags = tag_values(frontmatter);
     if tags.is_empty() || tags.len() > 5 {
-        return Err(format!("tags must contain 1-5 values, found {}", tags.len()));
+        return Err(format!(
+            "tags must contain 1-5 values, found {}",
+            tags.len()
+        ));
     }
     for tag in &tags {
         if !is_kebab(tag) {
@@ -407,7 +453,10 @@ fn validate_concept(text: &str) -> Result<(), String> {
         ));
     }
 
-    let first = body.lines().find(|line| !line.trim().is_empty()).unwrap_or("");
+    let first = body
+        .lines()
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or("");
     if !first.starts_with("## ") {
         return Err(format!("first body line must be an H2, found: {first:.40}"));
     }
@@ -526,7 +575,13 @@ fn is_rfc3339_with_offset(value: &str) -> bool {
             .get(range)
             .is_some_and(|slice| slice.iter().all(u8::is_ascii_digit))
     };
-    if !(digits(0..4) && digits(5..7) && digits(8..10) && digits(11..13) && digits(14..16) && digits(17..19)) {
+    if !(digits(0..4)
+        && digits(5..7)
+        && digits(8..10)
+        && digits(11..13)
+        && digits(14..16)
+        && digits(17..19))
+    {
         return false;
     }
     let number_u8 = |range: std::ops::Range<usize>| -> Option<u8> {
@@ -535,7 +590,10 @@ fn is_rfc3339_with_offset(value: &str) -> bool {
             .parse::<u8>()
             .ok()
     };
-    let year = match bytes.get(0..4).and_then(|slice| std::str::from_utf8(slice).ok()) {
+    let year = match bytes
+        .get(0..4)
+        .and_then(|slice| std::str::from_utf8(slice).ok())
+    {
         Some(text) => match text.parse::<u16>() {
             Ok(year) => year,
             Err(_) => return false,
@@ -603,6 +661,25 @@ mod tests {
     }
 
     #[test]
+    fn proposed_status_is_accepted() {
+        let doc = "---
+type: ADR
+title: \"T\"
+description: \"D\"
+tags:
+  - adr
+generated:
+  by: test
+  at: \"2026-12-29T14:55:00+09:00\"
+status: proposed
+---
+
+## Body
+";
+        assert!(validate_concept(doc).is_ok());
+    }
+
+    #[test]
     fn markdown_links_respects_cumulative_backticks() {
         let line = "See [ok](a.md) and `[ignored](b.md)` then [also-ok](c.md).";
         assert_eq!(markdown_links(line), vec!["a.md", "c.md"]);
@@ -618,10 +695,18 @@ mod tests {
         let notes = root.join("notes");
         let outside = tmp.join("outside.md");
         fs::create_dir_all(&notes).unwrap();
-        fs::write(&outside, "# outside
-").unwrap();
-        fs::write(root.join("README.md"), "# readme
-").unwrap();
+        fs::write(
+            &outside,
+            "# outside
+",
+        )
+        .unwrap();
+        fs::write(
+            root.join("README.md"),
+            "# readme
+",
+        )
+        .unwrap();
 
         let doc = notes.join("2026-12-17-sample.md");
         let text = r#"---
@@ -644,7 +729,11 @@ generated:
         let errs = validate_file_rules(&root, &doc, "2026-12-17-sample.md", text);
         let _ = fs::remove_dir_all(&tmp);
         assert_eq!(errs.len(), 1, "expected only escape error, got: {errs:?}");
-        assert!(errs[0].contains("link escapes the repository"), "got: {:?}", errs);
+        assert!(
+            errs[0].contains("link escapes the repository"),
+            "got: {:?}",
+            errs
+        );
     }
 
     #[test]
