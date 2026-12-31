@@ -49,9 +49,10 @@ AI エージェントによる変更を安全に受け入れるため、**作成
 
 ### GitHub Copilot Enterprise 固有の停止・補完ポイント
 
-- **`managed-settings.json` による即時ロックダウン**: `.github-private/copilot/managed-settings.json` で
+- **`managed-settings.json` によるロックダウン**: `.github-private/copilot/managed-settings.json` で
   `permissions.disableBypassPermissionsMode: "disable"`・`allowedMcpServers: []`・`strictKnownMarketplaces: []`
-  を適用し、未承認 MCP サーバーとバイパスモードを遮断する（Pure JSON を維持し、`serverName` は使わず `serverUrl` / `serverCommand` のみ使用する）。
+  を適用し、未承認 MCP とバイパスモードを遮断する（通常約 1 時間以内に自動反映、クライアント再起動・
+  再サインインで即時反映。Pure JSON を維持し、`serverName` は使わず `serverUrl` / `serverCommand` のみ使用）。
 - **1st-party 組み込み MCP サーバーの停止**: 組み込み GitHub MCP 等は `allowedMcpServers` / `deniedMcpServers` の対象外のため、
   全面停止時は Enterprise / Organization の MCP ポリシー（AI Controls）も併せて無効化する。
 - **強制対象外クライアント・Actions モードの補完**: Eclipse・Visual Studio（`managed-settings.json` 対象外）、
