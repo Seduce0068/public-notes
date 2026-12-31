@@ -53,9 +53,13 @@ GitHub Copilot Enterprise の統制機能はクライアントごとに適用範
 | Visual Studio | **対象外** | `.github/copilot-instructions.md`（ローカル Chat は `AGENTS.md` 非読込） | Enterprise Policies UI・社内プロキシ・CI ゲートで補完 |
 | Cloud Agent（GitHub Actions） | 一部のみ | `.github/copilot-instructions.md` + `AGENTS.md`（結合読込） | `disableBypassPermissionsMode`・`allowedMcpServers`・`deniedMcpServers`・`telemetry`・`sandbox` 非対応。BYOR（ARC / self-hosted runner）は組み込み Agent firewall と非互換のため自社 FW 側で制御 |
 
-- **最小セキュア雛形**: `agents-template` の `harness/copilot/managed-settings.example.json`（Pure JSON・RFC 2606 `.example.invalid` URL）を `.github-private/copilot/managed-settings.json` へ展開する。
-- **`allowedMcpServers` の省略禁止**: 省略すると全許可（deny のみ適用）になるため、既定遮断には必ず空配列 `[]` を明記し、`serverName`（表示名）ではなく `serverUrl` または `serverCommand` のみで制限する。
-- **指示ファイルの決定論投影**: `agents-template` の `bin/build-copilot.rs --agents-home . --out <repo>/.github/copilot-instructions.md` で `AGENTS.md`（共有コア）と `harness/copilot/overlay.md` から単一の `.github/copilot-instructions.md` を生成し、`--check` でドリフトを検知する。
+- **最小セキュア雛形**: `agents-template` の `harness/copilot/managed-settings.example.json`
+  （Pure JSON・RFC 2606 `.example.invalid` URL）を `.github-private/copilot/managed-settings.json` へ展開する。
+- **`allowedMcpServers` の省略禁止**: 省略すると全許可（deny のみ適用）になるため、既定遮断には必ず
+  空配列 `[]` を明記し、`serverName`（表示名）ではなく `serverUrl` または `serverCommand` のみで制限する。
+- **指示ファイルの決定論投影**: `agents-template` の `bin/build-copilot.rs` で
+  `AGENTS.md`（共有コア）と `harness/copilot/overlay.md` から単一の `.github/copilot-instructions.md`
+  を生成し（`--agents-home . --out <repo>/.github/copilot-instructions.md`）、`--check` でドリフトを検知する。
 
 ## 差し替えを急がなくてよい要素
 

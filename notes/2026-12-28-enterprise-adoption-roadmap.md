@@ -75,4 +75,5 @@ status: "draft"
 - **初日から全社権限・本番認証情報を渡す**: まず読み取り専用・非機密リポで検証する。
 - **個人環境スクリプトの丸コピー**: パス・ドメイン・サービス前提は中立プレースホルダへ置換する。
 - **プロンプト指示だけで安全性を担保する**: 禁止事項は CI・Branch Protection・`policy-guard` 等の決定論ゲートへ落とす。
-- **IDE 側設定だけで統制を完結させる**: `managed-settings.json` 対象外クライアント（Eclipse / Visual Studio）や Cloud Actions / BYOR の境界を前提にサーバー側・CI 側で補完する。
+- **IDE 側設定だけで統制を完結させる**: `managed-settings.json` 対象外クライアント
+  （Eclipse / Visual Studio）や Cloud Actions / BYOR の境界を前提にサーバー側・CI 側で補完する。

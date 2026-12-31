@@ -39,7 +39,8 @@ status: "draft"
 - [ ] 秘密情報スキャンを pre-push と CI の両方で有効化済み
 - [ ] 自己マージ禁止・クロスハーネス分離の Branch Protection を設定済み
 - [ ] 緊急停止（Kill Switch）手順と担当連絡先を整備済み
-- [ ] Copilot Enterprise 利用時、`managed-settings.json`（`allowedMcpServers: []`・`serverName` 禁止・Pure JSON）と対象外クライアント（Eclipse / Visual Studio / Cloud Actions）向けの CI・プロキシ補完を確認済み
+- [ ] Copilot Enterprise 利用時、`managed-settings.json`（`allowedMcpServers: []`・`serverName` 禁止・Pure JSON）と
+  対象外クライアント（Eclipse / Visual Studio / Cloud Actions）向けの CI・プロキシ補完を確認済み
 
 ### 技術・運用
 
