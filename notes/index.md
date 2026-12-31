@@ -5,6 +5,9 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [クリエイター向けマルチハーネス再構築と Phase 1 仕様（OKF 権利台帳・納品検品 CLI 設計）](2026-12-30-creator-harness-architecture-and-phase1-spec.md) | draft | 開発者向けマルチハーネス構成をイラストレーター・クリエイター実務へ再設計する方針、Git 3 層ハイブリッド運用、AI 自作ツール安全ループ、および Phase 1 の OKF 最小スキーマと Rust 製納品検品 CLI 雛形設計を記録する。 |
+| [家族運用・個人英語塾向け 教材作成・管理ワークフロー設計図](2026-12-30-private-english-school-material-workflow-design.md) | draft | 既存のマルチハーネス基盤を裏方に活用し、非エンジニア講師（家族）がスマホとPC併用で教材作成・管理を無理なく回すためのDrive構成、台帳スキーマ、4種テンプレート、自動検算ゲート、生成パイプラインの全体設計。 |
+| [一般WEB小説作者向け公開AIハーネス『ふせん編集室』設計と Hybrid Gate 実機検証記録](2026-12-30-web-novel-ai-harness-fusen-editor-design.md) | draft | AI併用小説における広義の松本人志現象の原因整理、Agyセカンドオピニオンを統合したPhase 1 MVP『ふせん編集室』の設計、Rust製Hybrid Gateの実機E2E検証結果および公開試作リポ立ち上げを記録する。 |
 | [運用性・手間削減チェックリストとプラン別スケール構成案（Free / Plus・Go / Pro / Enterprise）](2026-12-28-budget-plan-and-operability-guide.md) | draft | マルチハーネス運用の手作業・ノイズ削減チェックリストと、Google AI Plus・ChatGPT Go のような廉価プランの特典・欠落枠の実態に基づく一般人向け構成案を整理する。 |
 | [エンタープライズ向けマルチハーネス導入・段階ロードマップ](2026-12-28-enterprise-adoption-roadmap.md) | draft | 公開テンプレート群を企業環境へ段階導入する際の Phase 0〜3 ロードマップ、各フェーズの Go/No-Go 基準、ライセンス確認の論点を整理する。 |
 | [エンタープライズ導入前チェックリスト＆稟議シート雛形](2026-12-28-enterprise-checklist-and-approval-template.md) | draft | 情報区分（Tier）、持ち込み禁止データ、コスト見積もり枠、ライセンス・運用体制・IDE 混在統制を確認するための導入前チェックリストと稟議雛形を提供する。 |
