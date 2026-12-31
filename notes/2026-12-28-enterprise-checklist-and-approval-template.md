@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "エンタープライズ導入前チェックリスト＆稟議シート雛形"
-description: "情報区分（Tier）、持ち込み禁止データ、コスト見積もり枠、ライセンス・運用体制を確認するための導入前チェックリストと稟議雛形を提供する。"
+description: "情報区分（Tier）、持ち込み禁止データ、コスト見積もり枠、ライセンス・運用体制・IDE 混在統制を確認するための導入前チェックリストと稟議雛形を提供する。"
 tags:
   - enterprise
   - checklist
@@ -39,6 +39,7 @@ status: "draft"
 - [ ] 秘密情報スキャンを pre-push と CI の両方で有効化済み
 - [ ] 自己マージ禁止・クロスハーネス分離の Branch Protection を設定済み
 - [ ] 緊急停止（Kill Switch）手順と担当連絡先を整備済み
+- [ ] Copilot Enterprise 利用時、`managed-settings.json`（`allowedMcpServers: []`・`serverName` 禁止・Pure JSON）と対象外クライアント（Eclipse / Visual Studio / Cloud Actions）向けの CI・プロキシ補完を確認済み
 
 ### 技術・運用
 
@@ -46,6 +47,7 @@ status: "draft"
 - [ ] 差し替え対象基盤（IdP / ネットワーク / SCM / 秘密管理 / 監視）の担当者が合意済み
 - [ ] 最小行動回帰テスト（更新時スモーク）の実行手順が用意されている
 - [ ] 障害時・クォータ枯渇時のフォールバック経路（手動レビュー・別モデル等）が定義済み
+- [ ] BYOR（self-hosted runner / ARC）利用時、Copilot 組み込み Agent firewall 非互換を踏まえた自社 FW・ephemeral 隔離設計を確認済み
 
 ### 法務・コスト
 
