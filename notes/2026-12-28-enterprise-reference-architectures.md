@@ -90,13 +90,14 @@ flowchart TB
   - モデル精度が商用最上位より落ちる前提で、形式検証・テスト・決定論的静的解析（`policy-guard`）の比重を高める。
   - 障害・暴走時の即時遮断（Kill Switch）はネットワーク層とプロセス層の両方に用意する。
 
-## IDE 混在環境（Copilot Enterprise × VS Code / JetBrains / Eclipse）の適用ポイント
+## IDE 混在環境（Copilot Enterprise × VS Code / JetBrains / Eclipse / Visual Studio）の適用ポイント
 
 パターン B（ハイブリッド）およびパターン C（閉域・Java 等のレガシー現場）で IDE が混在する場合は、
 クライアント差分を前提に以下の境界を固定する。
 
 - **共通指示の一本化**: 全 IDE で共通読込される `.github/copilot-instructions.md` を最小ベースラインとし、
-  `agents-template` の `bin/build-copilot.rs` で決定論生成する（Eclipse 非対応の `applyTo` や `SKILL.md` へ必須ガードを逃がさない）。
+  `agents-template` へ同期予定の `bin/build-copilot.rs` で決定論生成する
+  （Eclipse 非対応の `applyTo` や `SKILL.md` へ必須ガードを逃がさない）。
 - **BYOR（Self-Hosted Runner / ARC）と Cloud Agent の境界**: ARC 等の self-hosted runner（Ubuntu x64 / Windows 64-bit）は
   GitHub Actions モード専用かつ Copilot 組み込み Agent firewall と非互換のため、リポジトリ側で組み込み firewall を無効化したうえで、
   egress 制御・ephemeral 隔離・監査ログ保全を自社 FW および ARC 基盤側で代替する。
