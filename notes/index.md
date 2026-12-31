@@ -7,10 +7,10 @@
 | --- | --- | --- |
 | [運用性・手間削減チェックリストとプラン別スケール構成案（Free / Plus・Go / Pro / Enterprise）](2026-12-28-budget-plan-and-operability-guide.md) | draft | マルチハーネス運用の手作業・ノイズ削減チェックリストと、Google AI Plus・ChatGPT Go のような廉価プランの特典・欠落枠の実態に基づく一般人向け構成案を整理する。 |
 | [エンタープライズ向けマルチハーネス導入・段階ロードマップ](2026-12-28-enterprise-adoption-roadmap.md) | draft | 公開テンプレート群を企業環境へ段階導入する際の Phase 0〜3 ロードマップ、各フェーズの Go/No-Go 基準、ライセンス確認の論点を整理する。 |
-| [エンタープライズ導入前チェックリスト＆稟議シート雛形](2026-12-28-enterprise-checklist-and-approval-template.md) | draft | 情報区分（Tier）、持ち込み禁止データ、コスト見積もり枠、ライセンス・運用体制を確認するための導入前チェックリストと稟議雛形を提供する。 |
-| [エンタープライズ導入向け 既存基盤への差し替えマップ](2026-12-28-enterprise-component-mapping.md) | draft | 公開テンプレート群のコンポーネントを、企業の既存 IdP・ネットワーク・SCM/CI・秘密管理・監視基盤へ差し替える対応表を整理する。 |
-| [エンタープライズ向け運用・権限分離・監査 Runbook テンプレート](2026-12-28-enterprise-operations-and-sod-runbook.md) | draft | マルチハーネス運用における職務分離（Author ≠ Reviewer）、RACI、Kill Switch 停止手順、patch-gate 更新審査、監査証跡要件を標準化する。 |
-| [エンタープライズ向けリファレンス構成案 3 パターン](2026-12-28-enterprise-reference-architectures.md) | draft | 小規模クラウド中心・中規模ハイブリッド/閉域VPN・高規制完全閉域/ローカルLLM併用の 3 パターンで、境界設計と採用コンポーネントを比較する。 |
+| [エンタープライズ導入前チェックリスト＆稟議シート雛形](2026-12-28-enterprise-checklist-and-approval-template.md) | draft | 情報区分（Tier）、持ち込み禁止データ、コスト見積もり枠、ライセンス・運用体制・IDE 混在統制を確認するための導入前チェックリストと稟議雛形を提供する。 |
+| [エンタープライズ導入向け 既存基盤への差し替えマップ](2026-12-28-enterprise-component-mapping.md) | draft | 公開テンプレート群のコンポーネントを、企業の既存 IdP・ネットワーク・SCM/CI・秘密管理・監視基盤・Copilot Enterprise/IDE 環境へ差し替える対応表を整理する。 |
+| [エンタープライズ向け運用・権限分離・監査 Runbook テンプレート](2026-12-28-enterprise-operations-and-sod-runbook.md) | draft | マルチハーネス運用における職務分離（Author ≠ Reviewer）、RACI、Kill Switch 停止手順、Copilot Enterprise 統制境界、patch-gate 更新審査、監査証跡要件を標準化する。 |
+| [エンタープライズ向けリファレンス構成案 3 パターン](2026-12-28-enterprise-reference-architectures.md) | draft | 小規模クラウド中心・中規模ハイブリッド/閉域VPN・高規制完全閉域/ローカルLLM併用の 3 パターンと、Copilot Enterprise × IDE 混在環境の境界設計を比較する。 |
 | [ミートプロンプト削減・脱コピペ運用設計（人間が読めない長文承認をやめる）](2026-12-28-meat-prompt-reduction-design.md) | draft | 長文のシェル手順・設定変更を人間がコピペ実行するミートプロンプト運用を減らし、審査済みラッパー、影響3行カード、可逆操作の自動化へ寄せる設計指針。 |
 | [cursor/plugins/pstack 一次ソース監査と選択的チェリーピック導入記録](2026-12-27-pstack-selective-cherry-pick-rollout.md) | draft | Cursor 公式プラグイン集の pstack（v0.15.51 / 3f7f415）を一次ソース監査し、丸ごと導入ではなく選択的チェリーピックで 7 PR を展開した設計判断と Lean v4.37.1 / TLA+ v1.7.4 の実測知見を記録する。 |
 | [Gemini Notebook と Google ドライブ横断コードレビュー経路の比較検証](2026-12-26-gemini-notebook-vs-gdrive-cross-repo-review.md) | draft | 複数リポジトリ横断レビューにおいて、分割 Markdown を投入する Notebook 経路・Google ドライブ生階層を参照する Notebook 経路・ドライブ側の「Gemini に相談」経路を同一プロンプトで比較し、運用方針を確定する。 |

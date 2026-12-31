@@ -45,9 +45,9 @@ status: "draft"
 | フェーズ | 期間目安 | 対象範囲 | 主な導入物 | 権限境界 |
 | --- | --- | --- | --- | --- |
 | Phase 0: 検証 | 1〜2 週間 | サンドボックス 1 リポ | `AGENTS.md` 規約、読み取り専用レビュー | 本番・秘密情報なし、Push 不可 |
-| Phase 1: パイロット | 2〜4 週間 | 1 チーム（2〜5 名） | `workflows`（秘密スキャン・Lint・CI ゲート） | PR 作成まで可、マージは人間承認 |
-| Phase 2: 統制確立 | 1〜2 か月 | 1 事業部 / 主要リポ | `policy-guard`、クロスハーネス分離、`patch-gate` | 自動実行は分離権限、自己マージ禁止 |
-| Phase 3: 全社展開 | 四半期単位 | 複数部門・規制対象 | 差し替え基盤（OIDC/閉域/SIEM）、監査ログ保全 | 役割別 RACI・例外承認・定期棚卸し |
+| Phase 1: パイロット | 2〜4 週間 | 1 チーム（2〜5 名） | `workflows`（秘密スキャン・Lint・CI ゲート）、`harness/copilot/`（順次同期予定、`.github/copilot-instructions.md` 生成） | PR 作成まで可、マージは人間承認 |
+| Phase 2: 統制確立 | 1〜2 か月 | 1 事業部 / 主要リポ | `policy-guard`、クロスハーネス分離、`patch-gate`、`managed-settings.json` ベースライン | 自動実行は分離権限、自己マージ禁止 |
+| Phase 3: 全社展開 | 四半期単位 | 複数部門・規制対象 | 差し替え基盤（OIDC/閉域/SIEM）、IDE 混在統制、監査ログ保全 | 役割別 RACI・例外承認・定期棚卸し |
 
 ## 各フェーズの Go/No-Go 基準
 
@@ -62,6 +62,7 @@ status: "draft"
 - PR ごとに `Author-Harness` と `Reviewer-Harness` の記録習慣が定着している。
 - 重大な秘密情報漏えい・無断マージ・意図しない破壊操作が 0 件である。
 - 1 タスクあたりのコスト・レビュー往復回数・CI 待ち時間が計測できている。
+- 利用中の全 IDE（VS Code / JetBrains / Eclipse / Visual Studio 等）で `.github/copilot-instructions.md` と CI ゲートの動作差異を確認済みである。
 
 ### Phase 2 → Phase 3
 
@@ -74,3 +75,5 @@ status: "draft"
 - **初日から全社権限・本番認証情報を渡す**: まず読み取り専用・非機密リポで検証する。
 - **個人環境スクリプトの丸コピー**: パス・ドメイン・サービス前提は中立プレースホルダへ置換する。
 - **プロンプト指示だけで安全性を担保する**: 禁止事項は CI・Branch Protection・`policy-guard` 等の決定論ゲートへ落とす。
+- **IDE 側設定だけで統制を完結させる**: `managed-settings.json` 対象外クライアント
+  （Eclipse / Visual Studio）や Cloud Actions / BYOR の境界を前提にサーバー側・CI 側で補完する。

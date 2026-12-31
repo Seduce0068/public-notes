@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "エンタープライズ向けリファレンス構成案 3 パターン"
-description: "小規模クラウド中心・中規模ハイブリッド/閉域VPN・高規制完全閉域/ローカルLLM併用の 3 パターンで、境界設計と採用コンポーネントを比較する。"
+description: "小規模クラウド中心・中規模ハイブリッド/閉域VPN・高規制完全閉域/ローカルLLM併用の 3 パターンと、Copilot Enterprise × IDE 混在環境の境界設計を比較する。"
 tags:
   - enterprise
   - architecture
@@ -89,6 +89,20 @@ flowchart TB
   - 外部更新資産はオフライン媒体または一方向ゲート経由で持ち込み、署名検証と `patch-gate` を必須とする。
   - モデル精度が商用最上位より落ちる前提で、形式検証・テスト・決定論的静的解析（`policy-guard`）の比重を高める。
   - 障害・暴走時の即時遮断（Kill Switch）はネットワーク層とプロセス層の両方に用意する。
+
+## IDE 混在環境（Copilot Enterprise × VS Code / JetBrains / Eclipse / Visual Studio）の適用ポイント
+
+パターン B（ハイブリッド）およびパターン C（閉域・Java 等のレガシー現場）で IDE が混在する場合は、
+クライアント差分を前提に以下の境界を固定する。
+
+- **共通指示の一本化**: 全 IDE で共通読込される `.github/copilot-instructions.md` を最小ベースラインとし、
+  `agents-template` へ同期予定の `bin/build-copilot.rs` で決定論生成する
+  （Eclipse 非対応の `applyTo` や `SKILL.md` へ必須ガードを逃がさない）。
+- **BYOR（Self-Hosted Runner / ARC）と Cloud Agent の境界**: ARC 等の self-hosted runner（Ubuntu x64 / Windows 64-bit）は
+  GitHub Actions モード専用かつ Copilot 組み込み Agent firewall と非互換のため、リポジトリ側で組み込み firewall を無効化したうえで、
+  egress 制御・ephemeral 隔離・監査ログ保全を自社 FW および ARC 基盤側で代替する。
+- **Eclipse / Visual Studio の補完**: `managed-settings.json` の強制対象外のため、
+  Checkstyle / Spotless / Maven・Gradle 等のビルドツール検証、社内プロキシ、および PR 時の共通 `workflows`（秘密スキャン・職務分離）を必須化する。
 
 ## パターン移行の判断基準
 

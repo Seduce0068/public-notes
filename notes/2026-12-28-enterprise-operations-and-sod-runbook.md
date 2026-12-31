@@ -1,7 +1,7 @@
 ---
 type: Note
 title: "エンタープライズ向け運用・権限分離・監査 Runbook テンプレート"
-description: "マルチハーネス運用における職務分離（Author ≠ Reviewer）、RACI、Kill Switch 停止手順、patch-gate 更新審査、監査証跡要件を標準化する。"
+description: "マルチハーネス運用における職務分離（Author ≠ Reviewer）、RACI、Kill Switch 停止手順、Copilot Enterprise 統制境界、patch-gate 更新審査、監査証跡要件を標準化する。"
 tags:
   - enterprise
   - operations
@@ -46,6 +46,18 @@ AI エージェントによる変更を安全に受け入れるため、**作成
 3. **権限の凍結**: 対象 Bot アカウントまたは OAuth クライアントのスコープを剥奪・一時停止する。
 4. **影響範囲の確定**: 監査ログ・Git 履歴・CI 実行履歴から、停止時刻までの全変更と外部通信を抽出する。
 5. **再開条件の確認**: 原因修正・回帰テスト追加・再発防止ゲート更新後に、セキュリティ担当の承認で再開する。
+
+### GitHub Copilot Enterprise 固有の停止・補完ポイント
+
+- **`managed-settings.json` によるロックダウン**: `.github-private/copilot/managed-settings.json` で
+  `permissions.disableBypassPermissionsMode: "disable"`・`allowedMcpServers: []`・`strictKnownMarketplaces: []`
+  を適用し、未承認 MCP とバイパスモードを遮断する（通常約 1 時間以内に自動反映、クライアント再起動・
+  再サインインで即時反映。Pure JSON を維持し、`serverName` は使わず `serverUrl` / `serverCommand` のみ使用）。
+- **1st-party 組み込み MCP サーバーの停止**: 組み込み GitHub MCP 等は `allowedMcpServers` / `deniedMcpServers` の対象外のため、
+  全面停止時は Enterprise / Organization の MCP ポリシー（AI Controls）も併せて無効化する。
+- **強制対象外クライアント・Actions モードの補完**: Eclipse・Visual Studio（`managed-settings.json` 対象外）、
+  JetBrains の一部キー非対応領域、および Cloud Agent（GitHub Actions / BYOR・ARC モード）は、
+  社内 egress プロキシ・ARC ランナー停止・Branch Protection（`Author-Harness != Reviewer-Harness`）で確実に止める。
 
 ## 上流ツール・プラグイン更新手順（`patch-gate` 連携）
 
