@@ -129,4 +129,4 @@ Data access が未検証のままでも個人 1 ユーザー運用であれば�
 ## 参照
 
 - [Google Notebook API Authentication](https://developers.google.com/notebook/docs/authentication)
-- [2026-12-12 Cloudflare Tunnel 1033 & journalctl フラッド対策](2026-12-12-cloudflare-tunnel-1033-and-journal-flood-runbook.md)
+- 2026-12-12 Cloudflare Tunnel 1033 & journalctl フラッド対策（`2026-12-12-cloudflare-tunnel-1033-and-journal-flood-runbook.md`）

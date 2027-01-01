@@ -520,8 +520,8 @@ MCP `2026-07-28`（[SEP-2106](https://github.com/modelcontextprotocol/modelconte
 
 ### 関連リポジトリ・関連ノート
 
-- [pc-bridge-mcp における直接 agy -p 実行ツール（pc.agy_run_*）の設計メモ](2026-12-18-pc-bridge-direct-agy-run.md)
-- [マルチハーネス環境における着手競合・デグレ防止アーキテクチャ設計](2026-12-15-multi-harness-concurrency-and-regression-prevention.md)
+- pc-bridge-mcp における直接 agy -p 実行ツール（pc.agy_run_*）の設計メモ（`2026-12-18-pc-bridge-direct-agy-run.md`）
+- マルチハーネス環境における着手競合・デグレ防止アーキテクチャ設計（`2026-12-15-multi-harness-concurrency-and-regression-prevention.md`）
 - [mcpfs による MCP ツール定義のコンテキスト削減](2026-12-05-mcpfs-context-reduction.md)
 - 調査対象ソース（ローカル読み取り専用実査）:
   `pc-bridge-mcp`（v0.2.0 / `e96ad84`: `Cargo.toml`, `src/mcp.rs`, `src/http.rs`, `src/tools.rs`,
