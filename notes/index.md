@@ -5,6 +5,8 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [MCP 2026-07-28 仕様・2027-03-30 ロードマップと OAuth M2M 動向に基づく pc-bridge-mcp / passkey-gateway ギャップ分析と最適化設計](2027-01-01-mcp-2026-07-28-gap-analysis-and-roadmap.md) | draft | MCP 2026-07-28 仕様・2027-03-30 ロードマップ・OAuth M2M（RFC 9728/9207/8707/SEP-1046/CIMD）・rmcp 動向を一次資料から調査し、pc-bridge-mcp と passkey-gateway の4観点ギャップ分析・優先度判断・実装 PR 候補を整理する。 |
+| [systemd --user・cloudflared・ヘッドレス gcloud ADC の詰まりポイントと回避策](2026-12-31-systemd-user-cloudflared-and-headless-gcloud-adc-gotchas.md) | draft | systemd --user の PrivateTmp/NoNewPrivileges と sudo・PTY 互換、logrotate の .bak 残骸、cloudflared 停止タイムアウト、およびヘッドレス端末での gcloud ADC 再認証の失敗知見と検証済み回避策。 |
 | [クリエイター向けマルチハーネス再構築と Phase 1 仕様（OKF 権利台帳・納品検品 CLI 設計）](2026-12-30-creator-harness-architecture-and-phase1-spec.md) | draft | 開発者向けマルチハーネス構成をイラストレーター・クリエイター実務へ再設計する方針、Git 3 層ハイブリッド運用、AI 自作ツール安全ループ、および Phase 1 の OKF 最小スキーマと Rust 製納品検品 CLI 雛形設計を記録する。 |
 | [家族運用・個人英語塾向け 教材作成・管理ワークフロー設計図](2026-12-30-private-english-school-material-workflow-design.md) | draft | 既存のマルチハーネス基盤を裏方に活用し、非エンジニア講師（家族）がスマホとPC併用で教材作成・管理を無理なく回すためのDrive構成、台帳スキーマ、4種テンプレート、自動検算ゲート、生成パイプラインの全体設計。 |
 | [一般WEB小説作者向け公開AIハーネス『ふせん編集室』設計と Hybrid Gate 実機検証記録](2026-12-30-web-novel-ai-harness-fusen-editor-design.md) | draft | AI併用小説における広義の松本人志現象の原因整理、Agyセカンドオピニオンを統合したPhase 1 MVP『ふせん編集室』の設計、Rust製Hybrid Gateの実機E2E検証結果および公開試作リポ立ち上げを記録する。 |
@@ -19,6 +21,7 @@
 | [Gemini Notebook と Google ドライブ横断コードレビュー経路の比較検証](2026-12-26-gemini-notebook-vs-gdrive-cross-repo-review.md) | draft | 複数リポジトリ横断レビューにおいて、分割 Markdown を投入する Notebook 経路・Google ドライブ生階層を参照する Notebook 経路・ドライブ側の「Gemini に相談」経路を同一プロンプトで比較し、運用方針を確定する。 |
 | [Linux 464XLAT (clatd) のロケール・送信元乖離と AdGuard CLI 運用の落とし穴](2026-12-25-clatd-464xlat-locale-ufw-and-adguard-cli-gotchas.md) | draft | IPv4 有線スタールを 464XLAT (clatd + tayga) で恒久迂回する際に踏んだ UFW 非英語ロケール判定バグ、shared モードの送信元固定問題、および AdGuard CLI v1.5.3 の pid-file 欠落・root helper 異常終了の対処知見を整理する。 |
 | [ゼロ依存・決定論的 YAML スナップショットテストの設計パターンと 10 リポ展開知見](2026-12-25-deterministic-yaml-snapshot-rollout.md) | draft | Cargo 依存追加や本番ロジック改変を伴わず Rust std のみで UI・HTML・D2・CLI 出力を回帰検証する決定論的 YAML スナップショットテストの標準設計、ハードニング基準、および展開時に踏んだ落とし穴を整理する。 |
+| [Linux 開発機のストレージ圧迫要因調査・安全整理パターンと失敗知見](2026-12-25-linux-dev-pc-storage-audit-and-cleanup.md) | draft | syslog 異常膨張・散在する Rust target/・tmpfs 消費・worktree 誤判定などの圧迫要因を安全に解消し再発防止する運用知見を整理する。 |
 | [マルチハーネス開発環境のワークスペース統一設計と段階移行パターン](2026-12-25-pc-harness-workspace-unification.md) | draft | 複数 AI コーディングハーネスで分裂した作業ディレクトリを ASCII 単一ルートへ無停止で統合する設計原則と実測で得た失敗知見を整理する。 |
 | [突然断の USB 連鎖切断シグナルと移行後 Docker/バックアップ復旧パターン](2026-12-25-sudden-shutdown-and-docker-bind-mount-recovery.md) | draft | OS 痕跡のない突然断を複数コントローラ間の USB 連鎖切断から切り分ける手順と、ワークスペース移行後に再起動で顕在化する Docker バインドマウント・バックアップ欠落の復旧・予防策を整理する。 |
 | [Gemini Task の汎用運用パターンとガードレール設計](2026-12-24-gemini-task-operational-patterns.md) | draft | Gemini Task におけるモデル役割分離、全体アーキテクチャ、構造化メール/移譲仕様、VM ガードレール、および公開テンプレート実装への導線を整理する。 |
