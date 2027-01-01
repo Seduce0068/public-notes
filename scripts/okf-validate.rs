@@ -334,7 +334,7 @@ fn has_date_prefix(stem: &str) -> bool {
 /// First local absolute path that names a real user home.
 fn find_local_path(text: &str) -> Option<String> {
     for line in text.lines() {
-        for marker in ["/home/", "/Users/"] {
+        for marker in ["C:\\Users\\", "C:/Users/", "/home/", "/Users/"] {
             let mut from = 0;
             while let Some(pos) = line[from..].find(marker) {
                 let start = from + pos;
@@ -746,5 +746,23 @@ generated:
 
         let bad_reserved = "\u{feff}---\r\ntype: Note\r\n---\r\n# Index\r\n";
         assert!(validate_reserved(bad_reserved).is_err());
+    }
+
+    #[test]
+    fn find_local_path_detects_unix_and_windows_homes() {
+        assert_eq!(
+            find_local_path("see /home/alice/project"),
+            Some("/home/alice".to_string())
+        );
+        assert_eq!(
+            find_local_path(r"see C:\Users\alice\project"),
+            Some(r"C:\Users\alice".to_string())
+        );
+        assert_eq!(
+            find_local_path("see C:/Users/alice/project"),
+            Some("C:/Users/alice".to_string())
+        );
+        assert_eq!(find_local_path("see /home/USER/project"), None);
+        assert_eq!(find_local_path(r"see C:\Users\<user>\project"), None);
     }
 }
