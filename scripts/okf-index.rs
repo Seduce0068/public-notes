@@ -133,7 +133,7 @@ fn run() -> Result<ExitCode, String> {
         let entries = collect_entries(&dir_path)?;
         let body = render(&entries);
         let current = match fs::read_to_string(&path) {
-            Ok(value) => value,
+            Ok(value) => value.replace("\r\n", "\n"),
             Err(err) if err.kind() == ErrorKind::NotFound => default_index(dir),
             Err(err) => return Err(format!("{}: {err}", path.display())),
         };
@@ -483,5 +483,24 @@ mod tests {
         assert!(table.contains("| [Japanese](日本語.md) | active | - |"));
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn normalized_crlf_index_matches_rendered_lf_block() {
+        let dir = unique_test_dir("okf-index-crlf-test");
+        let notes = dir.join("notes");
+        fs::create_dir_all(&notes).unwrap();
+        fs::write(
+            notes.join("2027-01-01-sample.md"),
+            "---\ntitle: Sample\n---\n",
+        )
+        .unwrap();
+        let body = render(&collect_entries(&notes).unwrap());
+        let lf_index = replace_block(&default_index("notes"), &body).unwrap();
+        let crlf_index = lf_index.replace('\n', "\r\n");
+        let normalized = crlf_index.replace("\r\n", "\n");
+        let next = replace_block(&normalized, &body).unwrap();
+        let _ = fs::remove_dir_all(&dir);
+        assert_eq!(next, normalized);
     }
 }
