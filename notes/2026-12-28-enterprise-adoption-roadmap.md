@@ -45,7 +45,7 @@ status: "draft"
 | フェーズ | 期間目安 | 対象範囲 | 主な導入物 | 権限境界 |
 | --- | --- | --- | --- | --- |
 | Phase 0: 検証 | 1〜2 週間 | サンドボックス 1 リポ | `AGENTS.md` 規約、読み取り専用レビュー | 本番・秘密情報なし、Push 不可 |
-| Phase 1: パイロット | 2〜4 週間 | 1 チーム（2〜5 名） | `workflows`（秘密スキャン・Lint・CI ゲート）、`harness/copilot/`（順次同期予定、`.github/copilot-instructions.md` 生成） | PR 作成まで可、マージは人間承認 |
+| Phase 1: パイロット | 2〜4 週間 | 1 チーム（2〜5 名） | `workflows`（秘密スキャン・Lint・CI ゲート）、`agents-template` の `harness/copilot/`（`.github/copilot-instructions.md` 生成） | PR 作成まで可、マージは人間承認 |
 | Phase 2: 統制確立 | 1〜2 か月 | 1 事業部 / 主要リポ | `policy-guard`、クロスハーネス分離、`patch-gate`、`managed-settings.json` ベースライン | 自動実行は分離権限、自己マージ禁止 |
 | Phase 3: 全社展開 | 四半期単位 | 複数部門・規制対象 | 差し替え基盤（OIDC/閉域/SIEM）、IDE 混在統制、監査ログ保全 | 役割別 RACI・例外承認・定期棚卸し |
 
