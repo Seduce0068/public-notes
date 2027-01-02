@@ -96,7 +96,7 @@ flowchart TB
 クライアント差分を前提に以下の境界を固定する。
 
 - **共通指示の一本化**: 全 IDE で共通読込される `.github/copilot-instructions.md` を最小ベースラインとし、
-  `agents-template` へ同期予定の `bin/build-copilot.rs` で決定論生成する
+  `agents-template` の `bin/build-copilot.rs` で決定論生成する
   （Eclipse 非対応の `applyTo` や `SKILL.md` へ必須ガードを逃がさない）。
 - **BYOR（Self-Hosted Runner / ARC）と Cloud Agent の境界**: ARC 等の self-hosted runner（Ubuntu x64 / Windows 64-bit）は
   GitHub Actions モード専用かつ Copilot 組み込み Agent firewall と非互換のため、リポジトリ側で組み込み firewall を無効化したうえで、

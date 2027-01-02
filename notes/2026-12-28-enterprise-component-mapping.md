@@ -27,7 +27,7 @@ status: "draft"
 | 領域 | 公開テンプレートの標準要素 | 企業導入での推奨差し替え先 | 差し替え時の確認点 |
 | --- | --- | --- | --- |
 | IdP / SSO | `pocket-id-template`（Pocket ID） | Microsoft Entra ID / Okta / Keycloak | OIDC/SAML 連携、MFA 必須、退職時の即時失効 |
-| 開発クライアント / AI 基盤 | `agents-template`（`harness/copilot/`・`bin/build-copilot.rs` は順次同期予定） | GitHub Copilot Enterprise（VS Code / JetBrains / Eclipse / Visual Studio） | `managed-settings.json` 対象外 IDE の CI・プロキシ補完 |
+| 開発クライアント / AI 基盤 | `agents-template`（`harness/copilot/`・`bin/build-copilot.rs` 収録） | GitHub Copilot Enterprise（VS Code / JetBrains / Eclipse / Visual Studio） | `managed-settings.json` 対象外 IDE の CI・プロキシ補完 |
 | ゲートウェイ / 境界 | `passkey-gateway-template`（CF Tunnel + Caddy） | 社内リバースプロキシ / Private Link / ZTNA | TLS 終端、クライアント認証、到達範囲の最小化 |
 | リモート操作・MCP | `pc-bridge-mcp-template` | 承認済み社内 MCP ゲートウェイ / bastion | 操作 allowlist、TTL 付きトークン、全コマンド監査 |
 | 共有メモリ・知識 | `memory-mcp-template` / `muse-hub-template` | 社内 Wiki / 閉域ベクター DB / 暗号化 RDB | 情報区分（Tier）ごとの隔離、保持期間、削除権 |
@@ -53,17 +53,17 @@ GitHub Copilot Enterprise の統制機能はクライアントごとに適用範
 | Visual Studio | **対象外** | `.github/copilot-instructions.md`（ローカル Chat は `AGENTS.md` 非読込） | Enterprise Policies UI・社内プロキシ・CI ゲートで補完 |
 | Cloud Agent（GitHub Actions） | 一部のみ | `.github/copilot-instructions.md` + `AGENTS.md`（結合読込） | `disableBypassPermissionsMode`・`allowedMcpServers`・`deniedMcpServers`・`telemetry`・`sandbox` 非対応。BYOR（ARC / self-hosted runner）は組み込み Agent firewall と非互換のため自社 FW 側で制御 |
 
-- **最小セキュア雛形**: `agents-template` へ同期予定の `harness/copilot/managed-settings.example.json`
+- **最小セキュア雛形**: `agents-template` の `harness/copilot/managed-settings.example.json`
   （Pure JSON・RFC 2606 `.example.invalid` URL）を `.github-private/copilot/managed-settings.json` へ展開する。
 - **`allowedMcpServers` の省略禁止**: 省略すると全許可（deny のみ適用）になるため、既定遮断には必ず
   空配列 `[]` を明記し、`serverName`（表示名）ではなく `serverUrl` または `serverCommand` のみで制限する。
-- **指示ファイルの決定論投影**: `agents-template` へ同期予定の `bin/build-copilot.rs` で
+- **指示ファイルの決定論投影**: `agents-template` の `bin/build-copilot.rs` で
   `AGENTS.md`（共有コア）と `harness/copilot/overlay.md` から単一の `.github/copilot-instructions.md`
   を生成し（`--agents-home . --out <repo>/.github/copilot-instructions.md`）、`--check` でドリフトを検知する。
 
 ## 差し替えを急がなくてよい要素
 
-- **規約・スキル定義（`agents-template` の `AGENTS.md` / `SKILL.md`、`harness/copilot/` は順次同期予定）**:
+- **規約・スキル定義（`agents-template` の `AGENTS.md` / `SKILL.md` / `harness/copilot/`）**:
   ツール非依存の Markdown 資産のため、そのまま自社ルールへ書き換えて流用しやすい。
 - **OKF 形式の記録・ADR（`public-notes` 方式）**:
   既存の Git リポジトリへそのまま配置でき、特定 SaaS にロックインされない。
