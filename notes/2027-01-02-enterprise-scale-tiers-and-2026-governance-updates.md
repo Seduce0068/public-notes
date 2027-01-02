@@ -35,9 +35,9 @@ status: "draft"
 ### 1. GitHub Copilot の新機能既定ポリシー固定と AI Credits 上限管理
 
 - **新機能の既定有効化を抑止**: GitHub Enterprise / Organization の AI Controls にある
-  `Default policy for new features` は未設定の GA 機能（クライアント機能・Code Review・MCP ポリシー）に適用されるため、
+  `Default policy for new features` は未設定の GA 機能（クライアント機能・Code Review・MCP ポリシー）に適用される。
   事前審査を要する企業では **`Disabled`** に固定し、個別審査後に開放する運用を標準とする
-  （参照: [About default availability of Copilot features and models](https://docs.github.com/en/copilot/concepts/enterprise/default-availability)）。
+  （参照: [Copilot default availability][gh-default]）。
 - **AI Credits 従量制と Spending Cap**: トークン消費ベース課金下では、非対話 CLI や Cloud Agent が予算を急消費する。
   上限超過時のブロック（Spending Cap）とアラート閾値（75% / 90% / 100%）を事前に設定し、
   廃止モデル名のハードコードを避けて CI で検知できる構成にする。
@@ -46,17 +46,15 @@ status: "draft"
 
 - GitHub Copilot のエンタープライズ運用では、MDM 等で配布する `managed-settings.json` の
   `allowedMcpServers` / `deniedMcpServers`（および Copilot CLI の `allowManagedMcpServersOnly`）を一次境界とする
-  （参照: [Enterprise managed settings](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings)、
-  [Configuring an MCP server allowlist for your enterprise](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-enterprise-allowlist)）。
+  （参照: [Enterprise managed settings][gh-managed]、[MCP server allowlist][gh-mcp-allowlist]）。
 - 名前・ID 照合のみのカタログ／レジストリ機構はアクセス制御境界として過信せず、
   端末側の Allowlist とネットワーク層の egress 制限を併用する。
 
 ### 3. 3P クラウド（Bedrock / Vertex AI / Foundry）や AI Gateway 経由時の管理設定バイパス対策
 
-- Claude Code を AWS Bedrock・Google Vertex AI・Microsoft Foundry などの 3P クラウドや独自 AI Gateway 経由で利用する場合、
-  ベンダー管理コンソールの Server-managed settings だけに依存すると端末統制が届かない経路が生じる
-  （参照: [Configure server-managed settings](https://code.claude.com/docs/en/server-managed-settings)、
-  [All settings](https://code.claude.com/docs/en/settings-reference)）。
+- Claude Code を AWS Bedrock・Google Vertex AI・Microsoft Foundry などの 3P クラウドや
+  独自 AI Gateway 経由で利用する場合、ベンダー管理コンソールの Server-managed settings だけに依存すると
+  端末統制が届かない経路が生じる（参照: [Server-managed settings][claude-server]、[All settings][claude-settings]）。
 - 3P クラウドや社内 AI Gateway を採用する場合は、クラウド IAM とあわせて必ず MDM 経由で
   システムパスの `managed-settings.json`（許可モデル・サンドボックス強制・フック制限）を端末へ直接配布する。
 
@@ -71,10 +69,23 @@ status: "draft"
 
 - **バッチサイズ肥大化と安定性低下の検知**: DORA は従来の 4 指標に 5 つ目の指標として
   **Deployment Rework Rate**（障害対応などの計画外デプロイ比率）を加えた 5 指標モデルを採用している
-  （参照: [DORA's software delivery performance metrics](https://dora.dev/guides/dora-metrics/)、
-  [A history of DORA's software delivery metrics](https://dora.dev/insights/dora-metrics-history/)）。
-  AI 生成量や補完受入率だけでなく、PR バッチサイズ・レビュー待ち時間・Change Fail Rate・Deployment Rework Rate を対で計測する。
+  （参照: [DORA metrics][dora-metrics]、[DORA metrics history][dora-history]）。
+  AI 生成量や補完受入率だけでなく、PR バッチサイズ・レビュー待ち時間・Change Fail Rate・
+  Deployment Rework Rate を対で計測する。
 - **日本企業・規制業種の参照基準**:
-  - 経済産業省・総務省「[AI事業者ガイドライン（第1.2版）](https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/20260331_report.html)」（2026 年 3 月 31 日公表）: AI 利用者を含む 3 主体別のリスクベース・ガバナンスとチェックリスト（別添 7）への適合。
-  - 金融庁「[AIディスカッションペーパー（第1.1版）](https://www.fsa.go.jp/news/r7/sonota/20260303/aidp.html)」（2026 年 3 月 3 日公表）: 3 線モデル、入力制限・出力検証、モデル・インベントリー管理、およびエージェントの権限正当性・責任分界の明確化。
-  - FISC「金融機関等コンピュータシステムの安全対策基準・解説書（第 14 版）」: 自動化プロセスを含む操作証跡の保全、開発・本番分離、レビュー統制を前提に SIEM 転送と長期保管を設計する。
+  - 経済産業省・総務省「[AI事業者ガイドライン（第1.2版）][meti-ai-v12]」（2026 年 3 月 31 日公表）:
+    AI 利用者を含む 3 主体別のリスクベース・ガバナンスとチェックリスト（別添 7）への適合。
+  - 金融庁「[AIディスカッションペーパー（第1.1版）][fsa-aidp-v11]」（2026 年 3 月 3 日公表）:
+    3 線モデル、入力制限・出力検証、モデル・インベントリー管理、およびエージェントの権限正当性・責任分界の明確化。
+  - FISC「金融機関等コンピュータシステムの安全対策基準・解説書（第 14 版）」:
+    自動化プロセスを含む操作証跡の保全、開発・本番分離、レビュー統制を前提に SIEM 転送と長期保管を設計する。
+
+[gh-default]: https://docs.github.com/en/copilot/concepts/enterprise/default-availability
+[gh-managed]: https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings
+[gh-mcp-allowlist]: https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-enterprise-allowlist
+[claude-server]: https://code.claude.com/docs/en/server-managed-settings
+[claude-settings]: https://code.claude.com/docs/en/settings-reference
+[dora-metrics]: https://dora.dev/guides/dora-metrics/
+[dora-history]: https://dora.dev/insights/dora-metrics-history/
+[meti-ai-v12]: https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/20260331_report.html
+[fsa-aidp-v11]: https://www.fsa.go.jp/news/r7/sonota/20260303/aidp.html
