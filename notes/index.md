@@ -5,6 +5,7 @@
 <!-- okf-index:begin -->
 | 文書 | 状態 | 概要 |
 | --- | --- | --- |
+| [エンタープライズ規模別リファレンス構成と 2026〜2027 年統制アップデート](2027-01-02-enterprise-scale-tiers-and-2026-governance-updates.md) | draft | 組織規模 4 段階（Tier S〜XL）ごとの採用コンポーネント・境界設計・導入順と、2026〜2027 年の最新ツール統制・FinOps・日本規制要件を整理する。 |
 | [MCP 2026-07-28 仕様・2027-03-30 ロードマップと OAuth M2M 動向に基づく pc-bridge-mcp / passkey-gateway ギャップ分析と最適化設計](2027-01-01-mcp-2026-07-28-gap-analysis-and-roadmap.md) | draft | MCP 2026-07-28 仕様・2027-03-30 ロードマップ・OAuth M2M（RFC 9728/9207/8707/SEP-1046/CIMD）・rmcp 動向を一次資料から調査し、pc-bridge-mcp と passkey-gateway の4観点ギャップ分析・優先度判断・実装 PR 候補を整理する。 |
 | [systemd --user・cloudflared・ヘッドレス gcloud ADC の詰まりポイントと回避策](2026-12-31-systemd-user-cloudflared-and-headless-gcloud-adc-gotchas.md) | draft | systemd --user の PrivateTmp/NoNewPrivileges と sudo・PTY 互換、logrotate の .bak 残骸、cloudflared 停止タイムアウト、およびヘッドレス端末での gcloud ADC 再認証の失敗知見と検証済み回避策。 |
 | [クリエイター向けマルチハーネス再構築と Phase 1 仕様（OKF 権利台帳・納品検品 CLI 設計）](2026-12-30-creator-harness-architecture-and-phase1-spec.md) | draft | 開発者向けマルチハーネス構成をイラストレーター・クリエイター実務へ再設計する方針、Git 3 層ハイブリッド運用、AI 自作ツール安全ループ、および Phase 1 の OKF 最小スキーマと Rust 製納品検品 CLI 雛形設計を記録する。 |
